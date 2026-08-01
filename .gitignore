@@ -27,6 +27,10 @@ __pycache__/
 fp-info-cache
 gerbers/
 plot/
+~*.lck
+
+# Salidas generadas por herramientas (MCP/scripts): renders, reportes, STEP, temporales
+hardware/kicad/chalkin_sense/output/
 
 # Fabricación / fabricación 3D
 hardware/mechanical/*.stl.bak

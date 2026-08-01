@@ -109,40 +109,54 @@ def load_footprint(fp_id):
 
 # --------------------------------------------------------------------------
 # Placement plan (ref -> (x_mm, y_mm, rot_deg))
+#
+# Functional grouping (90 x 60 mm, USB-C protrudes off the left edge):
+#   - Left   : J1 USB-C + VBUS/CC passives, TP4056 charger (U2) + LEDs.
+#   - Center : J2 battery, U3 AP2112 LDO + C8 output decoupling.
+#   - Lower  : X1 load cell + R6/R7 series + C1/C2/C3 filter -> U4 ADS1220,
+#              C4 AVDD decoupling right next to U4 AVDD pins.
+#   - Right  : U1 ESP32-C3-DevKitM-1 socket + R9/R10 strapping.
+#
+# Decoupling placement:
+#   C5 (VBUS) right at J1 VBUS pins (x=10.04).
+#   C6 (VBAT) right at U2 pin5 (VBAT) and near J2.
+#   C8 (+3.3V) right at U3 pin5 (VOUT).
+#   C4 (AVDD) right at U4 pins 9/12/13 (AVDD, right side).
+#   C1/C2/C3 filter right at U4 AIN0/AIN1 and near X1.
 # --------------------------------------------------------------------------
 def placement_plan():
     return {
         # --- USB / charging input (left edge) ---
         "J1": (6.0, 30.0, 270),      # USB-C, plug faces -X (outside)
-        "C5": (16.0, 30.0, 90),      # VBUS decoupling
-        "R4": (16.0, 22.0, 90),      # CC1 pulldown
-        "R5": (16.0, 38.0, 90),      # CC2 pulldown
+        "C5": (14.0, 28.0, 0),       # VBUS decoupling, right of J1 VBUS (10.04,27.55)
+        "R4": (14.0, 25.0, 90),      # CC1 pulldown near J1 CC1 (10.04,28.75)
+        "R5": (14.0, 35.0, 90),      # CC2 pulldown near J1 CC2 (10.04,31.75)
         "U2": (28.0, 30.0, 0),       # TP4056 charger
-        "R3": (28.0, 18.0, 0),       # PROG set (2k -> 500mA)
-        "R1": (18.0, 47.0, 90),      # CHRG LED current limit
-        "D1": (24.0, 47.0, 0),       # CHRG LED
-        "R2": (18.0, 53.0, 90),      # STDBY LED current limit
-        "D2": (24.0, 53.0, 0),       # STDBY LED
+        "R3": (23.0, 34.0, 90),      # PROG set (2k -> 500mA), below U2
+        "C6": (34.0, 31.0, 90),      # VBAT bulk near U2 pin5 (30.48,31.91)
+        "R1": (32.0, 26.0, 0),       # CHRG LED current limit
+        "D1": (36.0, 26.0, 0),       # CHRG LED
+        "R2": (32.0, 34.0, 0),       # STDBY LED current limit
+        "D2": (36.0, 34.0, 0),       # STDBY LED
         # --- battery + LDO ---
-        "J2": (42.0, 8.0, 180),      # JST-PH battery
-        "C6": (44.0, 20.0, 0),       # VBAT bulk
-        "U3": (44.0, 33.0, 0),       # AP2112 LDO
-        "C8": (52.0, 33.0, 90),      # +3.3V decoupling
+        "J2": (42.0, 8.0, 180),      # JST-PH battery (bottom edge)
+        "U3": (44.0, 30.0, 0),       # AP2112 LDO
+        "C8": (49.0, 31.0, 0),       # +3.3V decoupling right at U3 pin5 (45.14,32.05)
         # --- load cell + analog filter + ADC ---
-        "X1": (54.0, 53.0, 0),       # S-Beam connector, wires exit bottom
-        "R6": (44.0, 44.0, 90),      # SIG+ series
-        "R7": (44.0, 50.0, 90),      # SIG- series
-        "C1": (40.0, 40.0, 90),      # differential 100nF
-        "C2": (36.0, 44.0, 0),       # CM AIN0
-        "C3": (36.0, 50.0, 0),       # CM AIN1
-        "U4": (48.0, 27.0, 0),       # ADS1220
-        "C4": (42.0, 18.0, 0),       # AVDD decoupling
+        "X1": (48.0, 53.0, 0),       # S-Beam borna 4P (terminal de tornillo), cables salen abajo
+        "R6": (38.0, 48.0, 90),      # SIG+ series, X1 pin2 (53.08,53) -> U4 AIN0
+        "R7": (38.0, 53.0, 90),      # SIG- series, X1 pin4 (63.24,53) -> U4 AIN1
+        "C1": (38.0, 43.0, 90),      # differential 100nF across AIN0/AIN1
+        "C2": (36.0, 42.0, 0),       # CM AIN0 -> GND
+        "C3": (40.0, 42.0, 0),       # CM AIN1 -> GND
+        "U4": (44.0, 36.0, 0),       # ADS1220
+        "C4": (51.0, 38.0, 0),       # AVDD decoupling right at U4 pin9 (46.86,38.27)
         # --- MCU socket ---
         # x=57.5 keeps U1's courtyard clear of the H2 mounting hole at (86,4):
         # courtyard right edge = pos.x + 24.3 = 81.8 < 82.5 (H2 left edge)
         "U1": (57.5, 8.0, 0),        # ESP32-C3-DevKitM-1 socket
-        "R9": (80.0, 52.0, 0),       # GPIO8 strapping pull-up
-        "R10": (80.0, 57.0, 0),      # GPIO9 strapping pull-down
+        "R9": (84.0, 20.0, 0),       # GPIO8 strapping pull-up near U1 pin25
+        "R10": (84.0, 15.0, 0),      # GPIO9 strapping pull-down near U1 pin26
     }
 
 
@@ -188,6 +202,9 @@ def place_component(board, ref, value, fp_id, x, y, rot):
     fp.SetValue(value)
     fp.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
     fp.SetOrientationDegrees(rot)
+    # hide reference text where it would overlap copper in dense areas
+    if ref in ("C5", "R4", "R5", "C6", "R2"):
+        fp.Reference().SetVisible(False)
     board.Add(fp)
     return fp
 
@@ -212,7 +229,7 @@ def add_gnd_zones(board, netnodes, net):
         zone.SetNet(net)
         zone.SetLocalClearance(int(0.3 * 1e6))
         zone.SetMinThickness(int(0.25 * 1e6))
-        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)
+        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
         # board outline polygon (slightly inset so the zone hugs the edge)
         outline = [ (0.5, 0.5), (BW-0.5, 0.5), (BW-0.5, BH-0.5), (0.5, BH-0.5) ]
         lc = pcbnew.SHAPE_LINE_CHAIN()
@@ -221,6 +238,66 @@ def add_gnd_zones(board, netnodes, net):
         lc.SetClosed(True)
         zone.AddPolygon(lc)
         board.Add(zone)
+
+
+def configure_design_rules(board):
+    """Set sane design rules so FreeRouting/DRC respect real clearances."""
+    ds = board.GetDesignSettings()
+    ds.m_MinClearance = int(0.2 * 1e6)
+    ds.m_TrackMinWidth = int(0.25 * 1e6)
+    ds.m_CopperEdgeClearance = int(0.5 * 1e6)
+    ds.m_HoleClearance = int(0.25 * 1e6)
+    ds.m_SolderMaskToCopperClearance = int(0.05 * 1e6)
+    ds.m_SolderMaskMinWidth = int(0.1 * 1e6)
+    # track width presets: 0.25 mm signal, 0.5 mm power
+    ds.m_TrackWidthList.clear()
+    ds.m_TrackWidthList.push_back(int(0.25 * 1e6))
+    ds.m_TrackWidthList.push_back(int(0.5 * 1e6))
+    # via sizes (0.6 mm / 0.3 mm drill)
+    ds.m_ViasDimensionsList.clear()
+    vd = pcbnew.VIA_DIMENSION()
+    vd.m_Diameter = int(0.6 * 1e6)
+    vd.m_Drill = int(0.3 * 1e6)
+    ds.m_ViasDimensionsList.push_back(vd)
+    # default netclass clearance/track width
+    nc = board.GetAllNetClasses().get("Default")
+    if nc is not None:
+        nc.SetClearance(int(0.2 * 1e6))
+        nc.SetTrackWidth(int(0.25 * 1e6))
+
+
+def add_board_text(board):
+    """Model + version silkscreen text (top, clear of components)."""
+    texts = [
+        ("CHALKIN SENSE", 30.0, 57.0, 2.0),
+        ("REV 0.2", 30.0, 54.5, 1.5),
+    ]
+    for label, x, y, h in texts:
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(label)
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+        t.SetTextSize(pcbnew.VECTOR2I(int(h * 1e6), int(h * 1e6)))
+        t.SetTextThickness(int(0.25 * 1e6))
+        board.Add(t)
+
+
+def add_gnd_vias(board, gnd_net):
+    """Stitching vias tying the F.Cu/B.Cu GND zones together around the board."""
+    positions = [
+        (20, 20), (40, 20), (60, 20),
+        (20, 40), (40, 40),
+        (78, 30), (30, 50),
+        (12, 45), (12, 16), (46, 10), (78, 10),
+    ]
+    for x, y in positions:
+        via = pcbnew.PCB_VIA(board)
+        via.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+        via.SetDrill(int(0.3 * 1e6))
+        via.SetWidth(int(0.6 * 1e6))
+        via.SetNet(gnd_net)
+        via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+        board.Add(via)
 
 
 def main():
@@ -234,7 +311,13 @@ def main():
     for a in list(board.GetDrawings()):
         if a.GetLayer() == pcbnew.Edge_Cuts:
             board.Remove(a)
+    for tr in list(board.GetTracks()):
+        board.Remove(tr)
+    for t in list(board.GetDrawings()):
+        if t.GetClass() == "PCB_TEXT" and t.GetLayerName() in ("F.Silkscreen", "B.Silkscreen"):
+            board.Remove(t)
 
+    configure_design_rules(board)
     add_board_outline(board)
     add_mounting_holes(board)
     nets = create_nets(board, netnodes)
@@ -245,6 +328,8 @@ def main():
 
     assign_nets(board, pinmap, nets)
     add_gnd_zones(board, netnodes, nets["GND"])
+    add_gnd_vias(board, nets["GND"])
+    add_board_text(board)
 
     pcbnew.SaveBoard(str(BOARD_PATH), board)
     print(f"saved {BOARD_PATH}: {len(plan)} footprints, {len(netnodes)} nets")

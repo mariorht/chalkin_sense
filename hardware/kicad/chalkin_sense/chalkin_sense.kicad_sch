@@ -3011,7 +3011,7 @@
   (property "Value" "S-Beam 200kg" (id 1) (at 49.53 170.17999999999998 0)
   (effects (font (size 1.27 1.27)))
   )
-  (property "Footprint" "LoadCell:S_Beam_200kg" (id 2) (at 49.53 175.26 0)
+  (property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal" (id 2) (at 49.53 175.26 0)
   (effects (font (size 1.27 1.27)) (hide yes))
   )
   (property "Datasheet" "" (id 3) (at 49.53 175.26 0)
