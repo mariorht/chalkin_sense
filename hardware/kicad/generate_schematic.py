@@ -466,9 +466,12 @@ class Schematic:
         self.wire(x1, y1, ex1, ey1)
         if (ex1, ey1) != (ex2, ey1):
             self.wire(ex1, ey1, ex2, ey1)
-        if (ex2, ey1) != (ex2, ey2):
-            self.wire(ex2, ey1, ex2, ey2)
-        self.wire(ex2, ey2, x2, y2)
+        if (ex2, ey1) != (ex2, y2):
+            # vertical drop ends on B's pin row so a stub that points back
+            # towards A never overlaps the drop (no double-drawn line)
+            self.wire(ex2, ey1, ex2, y2)
+        if (ex2, y2) != (x2, y2):
+            self.wire(ex2, y2, x2, y2)
         if net:
             # label at the middle of the horizontal leg -> valid net + docs
             self.label(net, snap((ex1 + ex2) / 2), ey1, 0)
@@ -739,10 +742,16 @@ sch.connect_by_num(u1, "2", "+3.3V")  # both 3V3 share position
 sch.connect(u1, "GPIO18/USB_D+", "USB_D+")
 sch.connect(u1, "GPIO19/USB_D-", "USB_D-")
 
-# SPI wired from U4 right side to U1 left side (SCLK/MOSI/MISO face each other)
-sch.route(u4, "SCLK", u1, "GPIO4", "SPI_SCLK")
-sch.route(u4, "DIN", u1, "GPIO3", "SPI_MOSI")
-sch.route(u4, "DOUT/~{DRDY}", u1, "GPIO2", "SPI_MISO")
+# SPI wired from U4 right side to U1 left side (SCLK/MOSI/MISO).  The three
+# U4 pins and the three U1 SPI pins sit on the same columns, so routing real
+# doglegs would overlap their vertical drops on one column (shorting the nets)
+# or produce crossing wires.  Use netlabels, like CS and DRDY below.
+sch.connect(u4, "SCLK", "SPI_SCLK")
+sch.connect(u1, "GPIO4", "SPI_SCLK")
+sch.connect(u4, "DIN", "SPI_MOSI")
+sch.connect(u1, "GPIO3", "SPI_MOSI")
+sch.connect(u4, "DOUT/~{DRDY}", "SPI_MISO")
+sch.connect(u1, "GPIO2", "SPI_MISO")
 # CS and DRDY are on U1's right side: netlabels (the shared pin column
 # there is too dense to route real wires without shorting neighbours)
 sch.connect(u4, "~{CS}", "SPI_CS")
@@ -775,7 +784,7 @@ sch.connect(r_g9, "2", "GND")
 # Section annotations
 sch.text("USB + CHARGER", 100, 20, 2.5)
 sch.text("BATTERY + LDO", 200, 20, 2.5)
-sch.text("LOAD CELL + ADC", 100, 235, 2.5)
+sch.text("LOAD CELL + ADC", 100, 115, 2.5)
 sch.text("MCU", 350, 20, 2.5)
 
 # Power flags (drive the global nets by name)
