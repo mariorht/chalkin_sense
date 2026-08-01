@@ -283,6 +283,7 @@ SYM_DEFS = {
     "PWR_5V": ("power:+5V", "power:+5V"),
     "PWR_3V3": ("power:+3.3V", "power:+3.3V"),
     "PWR_GND": ("power:GND", "power:GND"),
+    "PWR_FLAG": ("power:PWR_FLAG", "power:PWR_FLAG"),
 }
 
 
@@ -323,6 +324,7 @@ class Schematic:
         self.no_connects = []
         self.texts = []
         self.lib_symbol_blocks = []
+        self.route_labels = set()
 
     def add_instance(self, inst: Instance):
         self.instances.append(inst)
@@ -420,16 +422,73 @@ class Schematic:
         the netlabel, so the flag joins the net physically.
         """
         for text, x, y, rot, size, luuid in self.labels:
-            if text == net:
+            if text == net and (snap(x), snap(y)) not in self.route_labels:
                 self._place_power(pwr_key, x, y, 0)
                 return
-        # fallback: standalone stub wire + flag
         x = snap(250.0)
         y = snap(280.0)
         self.wire(x, y, x, snap(y - 2.54))
         self._place_power(pwr_key, x, y, 0)
 
+    def power_flag(self, net: str, x, y):
+        """Drive `net` with a PWR_FLAG (power output) so ERC sees a source.
+
+        The flag sits at the dedicated (x, y) corner with its own stub wire
+        and netlabel, so it joins the net by name without ever overlapping a
+        routed wire or another power symbol.
+        """
+        x, y = snap(x), snap(y)
+        self.wire(x, y, x, snap(y - 2.54))
+        self.label(net, x, snap(y - 2.54), 0)
+        self._place_power("PWR_FLAG", x, y, 0)
+
     # -- rendering ---------------------------------------------------------
+    def route(self, inst_a, pin_a, inst_b, pin_b, net=None):
+        """Connect two pins with real wires.
+
+        Draws a dogleg stub A -> horizontal -> vertical -> stub B.  The long
+        horizontal leg runs at A's pin row and the vertical leg drops on B's
+        stub column, so the routing never threads through the dense pin
+        columns of A's own symbol.  KiCad 9 only treats a wire as a valid net
+        when it carries a junction (a netlabel, a pin or another wire); a
+        bare pin-to-pin wire is ignored by the connectivity engine, so a
+        netlabel is placed on the dogleg when `net` is given.  The label sits
+        at the midpoint of the horizontal segment, in open space between the
+        two symbols.
+        """
+        x1, y1, r1, _, _ = inst_a.pin_abs(pin_a)
+        x2, y2, r2, _, _ = inst_b.pin_abs(pin_b)
+        d = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}
+        dx1, dy1 = d.get(r1, (-1, 0))
+        dx2, dy2 = d.get(r2, (1, 0))
+        ex1, ey1 = snap(x1 + dx1 * 2.54), snap(y1 + dy1 * 2.54)
+        ex2, ey2 = snap(x2 + dx2 * 2.54), snap(y2 + dy2 * 2.54)
+        self.wire(x1, y1, ex1, ey1)
+        if (ex1, ey1) != (ex2, ey1):
+            self.wire(ex1, ey1, ex2, ey1)
+        if (ex2, ey1) != (ex2, ey2):
+            self.wire(ex2, ey1, ex2, ey2)
+        self.wire(ex2, ey2, x2, y2)
+        if net:
+            # label at the middle of the horizontal leg -> valid net + docs
+            self.label(net, snap((ex1 + ex2) / 2), ey1, 0)
+            self.route_labels.add((snap((ex1 + ex2) / 2), ey1))
+
+    def tee(self, inst_a, pin_a, inst_b, pin_b, inst_c, pin_c):
+        """Join three pins of the same net with wires (T junction)."""
+        self.route(inst_a, pin_a, inst_b, pin_b)
+        xa, ya, ra, _, _ = inst_a.pin_abs(pin_a)
+        xb, yb, rb, _, _ = inst_b.pin_abs(pin_b)
+        d = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}
+        # route C to the midpoint of the A<->B wire
+        mx, my = snap((xa + xb) / 2), snap((ya + yb) / 2)
+        xc, yc, rc, _, _ = inst_c.pin_abs(pin_c)
+        dcx, dcy = d.get(rc, (1, 0))
+        exc, eyc = snap(xc + dcx * 2.54), snap(yc + dcy * 2.54)
+        self.wire(xc, yc, exc, eyc)
+        self.wire(exc, eyc, mx, eyc)
+        self.wire(mx, eyc, mx, my)
+
     def render_instances(self):
         lines = []
         for inst in self.instances:
@@ -513,20 +572,44 @@ class Schematic:
 # --------------------------------------------------------------------------
 # Build
 # --------------------------------------------------------------------------
+# Layout concept (two horizontal signal-flow bands):
+#
+#   TOP band (power, left->right):
+#     J1 USB-C -> C5/R4/R5 (VBUS, CC1, CC2) -> U2 TP4056 (charger) with D1/D2
+#     LEDs and R3 PROG -> VBAT rail (J2 battery + C6) -> U3 AP2112 LDO -> +3.3V
+#
+#   BOTTOM band (analog + MCU, left->right):
+#     X1 load cell -> R6/R7 series + C1 diff + C2/C3 CM filter -> U4 ADS1220
+#     (SPI) -> U1 ESP32-C3-DevKitM-1 socket (R9/R10 strapping)
+#
+# Global rails (+5V, +3.3V, VBAT, GND) use power symbols/netlabels (KiCad
+# standard); signal paths are drawn with real wires so the topology is visible.
 reg, blocks = build_registry()
 sch = Schematic()
 sch.lib_symbol_blocks = [convert_lib_to_sch(b) for b in blocks.values()]
 
-# ---------------- POWER SECTION ----------------
-# USB-C connector (J1)
-j1 = Instance("Connector:USB_C_Receptacle_USB2.0_16P", reg["USB_C"], "J1", "USB_C_Receptacle", 50, 100, 0, "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12_Horizontal")
+# ================= BLOCK A - USB POWER INPUT =================
+j1 = Instance("Connector:USB_C_Receptacle_USB2.0_16P", reg["USB_C"], "J1", "USB_C_Receptacle", 35, 75, 0, "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
 sch.add_instance(j1)
-# A9/B4/B9 share the same symbol position as A4 (single junction ties all VBUS)
+# VBUS: single junction ties A4/A9/B4/B9
 sch.connect(j1, "A4", "+5V")
-# A12/B1/B12 share the same symbol position as A1 (single junction ties all GND)
+# GND: single junction ties A1/A12/B1/B12
 sch.connect(j1, "A1", "GND")
-sch.connect(j1, "A5", "CC1")
-sch.connect(j1, "B5", "CC2")
+# CC1 / CC2 pull-downs (5.1k), rotated 90 so pin1 faces the connector
+r_cc1 = Instance("Device:R", reg["R"], "R4", "5.1k", 85, 64.84, 90, "Resistor_SMD:R_0805_2012Metric")
+sch.add_instance(r_cc1)
+sch.route(j1, "A5", r_cc1, "1", "CC1")
+sch.connect(r_cc1, "2", "GND")
+r_cc2 = Instance("Device:R", reg["R"], "R5", "5.1k", 85, 67.38, 90, "Resistor_SMD:R_0805_2012Metric")
+sch.add_instance(r_cc2)
+sch.route(j1, "B5", r_cc2, "1", "CC2")
+sch.connect(r_cc2, "2", "GND")
+# VBUS decoupling cap on the +5V rail (J1 A4/A9/B4/B9 already share +5V)
+c_vbus = Instance("Device:C", reg["C"], "C5", "1uF", 85, 59.76, 90, "Capacitor_SMD:C_0805_2012Metric")
+sch.add_instance(c_vbus)
+sch.connect(c_vbus, "1", "+5V")
+sch.connect(c_vbus, "2", "GND")
+# USB data (long run to the MCU block -> netlabels)
 sch.connect(j1, "A6", "USB_D+")
 sch.connect(j1, "B6", "USB_D+")
 sch.connect(j1, "A7", "USB_D-")
@@ -537,210 +620,175 @@ for nc_pin in ["S1", "A8", "B8"]:
     if pa:
         sch.noconnect(pa[0], pa[1])
 
-# CC pull-down resistors
-r_cc1 = Instance("Device:R", reg["R"], "R4", "5.1k", 92, 115, 0, "Resistor_SMD:R_0805_2012Metric")
-sch.add_instance(r_cc1)
-sch.connect(r_cc1, "1", "CC1")
-sch.connect(r_cc1, "2", "GND")
-r_cc2 = Instance("Device:R", reg["R"], "R5", "5.1k", 92, 142, 0, "Resistor_SMD:R_0805_2012Metric")
-sch.add_instance(r_cc2)
-sch.connect(r_cc2, "1", "CC2")
-sch.connect(r_cc2, "2", "GND")
-
-# VBUS decoupling
-c_vbus = Instance("Device:C", reg["C"], "C5", "1uF", 92, 70, 0, "Capacitor_SMD:C_0805_2012Metric")
-sch.add_instance(c_vbus)
-sch.connect(c_vbus, "1", "+5V")
-sch.connect(c_vbus, "2", "GND")
-
-# TP4056 charger (U2)
-u2 = Instance("Battery_Management:TP4056-42-ESOP8", reg["TP4056"], "U2", "TP4056", 165, 120, 0, "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+# ================= BLOCK B - TP4056 CHARGER =================
+u2 = Instance("Battery_Management:TP4056-42-ESOP8", reg["TP4056"], "U2", "TP4056", 170, 75, 0, "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 sch.add_instance(u2)
 sch.connect(u2, "V_{CC}", "+5V")
 sch.connect(u2, "GND", "GND")
-sch.connect(u2, "BAT", "VBAT")
-sch.connect(u2, "PROG", "R_PROG")
 sch.connect(u2, "CE", "+5V")
 sch.connect(u2, "TEMP", "+5V")  # disable NTC sensing (tie TEMP to VCC)
 sch.connect(u2, "EPAD", "GND")
-# CHRG / STDBY LEDs
-sch.connect(u2, "~{CHRG}", "CHRG")
-sch.connect(u2, "~{STDBY}", "STDBY")
-
-# PROG resistor (2k for ~500mA)
-r_prog = Instance("Device:R", reg["R"], "R3", "2k", 195, 95, 0, "Resistor_SMD:R_0805_2012Metric")
+# PROG resistor (2k -> ~500 mA)
+r_prog = Instance("Device:R", reg["R"], "R3", "2k", 195, 55, 0, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_prog)
-sch.connect(r_prog, "1", "R_PROG")
+sch.connect(u2, "PROG", "PROG")
+sch.connect(r_prog, "1", "PROG")
 sch.connect(r_prog, "2", "GND")
-
-# Charge LED (CHRG active low: LED from +5V to CHRG)
-led_c = Instance("Device:LED", reg["LED"], "D1", "LED (CHRG)", 200, 150, 0, "LED_SMD:LED_0805_2012Metric")
+# CHRG LED: +5V -> R1 -> D1 (anode) -> CHRG (open-collector, active low)
+led_c = Instance("Device:LED", reg["LED"], "D1", "LED (CHRG)", 125, 75, 180, "LED_SMD:LED_0805_2012Metric")
 sch.add_instance(led_c)
-sch.connect(led_c, "K", "CHRG")
-sch.connect(led_c, "A", "CHRG_ANODE")
-r_ledc = Instance("Device:R", reg["R"], "R1", "1k", 228, 165, 0, "Resistor_SMD:R_0805_2012Metric")
+sch.route(u2, "~{CHRG}", led_c, "K", "CHRG")
+r_ledc = Instance("Device:R", reg["R"], "R1", "1k", 95, 75, 90, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_ledc)
-sch.connect(r_ledc, "1", "CHRG_ANODE")
-sch.connect(r_ledc, "2", "+5V")
-
-# Standby LED
-led_s = Instance("Device:LED", reg["LED"], "D2", "LED (STDBY)", 200, 185, 0, "LED_SMD:LED_0805_2012Metric")
+sch.route(led_c, "A", r_ledc, "2", "CHRG_ANODE")
+sch.connect(r_ledc, "1", "+5V")
+# STDBY LED: +5V -> R2 -> D2 (anode) -> STDBY
+led_s = Instance("Device:LED", reg["LED"], "D2", "LED (STDBY)", 125, 90, 180, "LED_SMD:LED_0805_2012Metric")
 sch.add_instance(led_s)
-sch.connect(led_s, "K", "STDBY")
-sch.connect(led_s, "A", "STDBY_ANODE")
-r_leds = Instance("Device:R", reg["R"], "R2", "1k", 228, 200, 0, "Resistor_SMD:R_0805_2012Metric")
+sch.route(u2, "~{STDBY}", led_s, "K", "STDBY")
+r_leds = Instance("Device:R", reg["R"], "R2", "1k", 95, 90, 90, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_leds)
-sch.connect(r_leds, "1", "STDBY_ANODE")
-sch.connect(r_leds, "2", "+5V")
+sch.route(led_s, "A", r_leds, "2", "STDBY_ANODE")
+sch.connect(r_leds, "1", "+5V")
 
-# Battery connector JST-PH 2.0 (J2)
-j2 = Instance("Connector_Generic:Conn_01x02", reg["CONN2"], "J2", "Battery JST-PH", 200, 60, 90, "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
+# ================= BLOCK C - BATTERY + LDO =================
+# VBAT rail: U2 BAT -> J2 battery connector (wire) -> C6/U3 (netlabels)
+j2 = Instance("Connector_Generic:Conn_01x02", reg["CONN2"], "J2", "Battery JST-PH", 230, 75, 90, "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
 sch.add_instance(j2)
-sch.connect(j2, "1", "VBAT")
+sch.route(u2, "BAT", j2, "1", "VBAT")
 sch.connect(j2, "2", "GND")
-
-# VBAT decoupling
-c_vbat = Instance("Device:C", reg["C"], "C6", "10uF", 250, 60, 0, "Capacitor_SMD:C_0805_2012Metric")
+c_vbat = Instance("Device:C", reg["C"], "C6", "10uF", 265, 60, 0, "Capacitor_SMD:C_0805_2012Metric")
 sch.add_instance(c_vbat)
 sch.connect(c_vbat, "1", "VBAT")
 sch.connect(c_vbat, "2", "GND")
-
-# AP2112K-3.3 LDO (U3)
-u3 = Instance("Regulator_Linear:AP2112K-3.3", reg["AP2112"], "U3", "AP2112K-3.3", 300, 110, 0, "Package_TO_SOT_SMD:SOT-23-5")
+# U3 AP2112K-3.3 LDO
+u3 = Instance("Regulator_Linear:AP2112K-3.3", reg["AP2112"], "U3", "AP2112K-3.3", 300, 75, 0, "Package_TO_SOT_SMD:SOT-23-5")
 sch.add_instance(u3)
 sch.connect(u3, "VIN", "VBAT")
-sch.connect(u3, "VOUT", "+3.3V")
-sch.connect(u3, "GND", "GND")
 sch.connect(u3, "EN", "VBAT")
-# AP2112K (SOT25) has NO BYP pin: pin 4 is NC (no-connect)
+sch.connect(u3, "GND", "GND")
 for pnum, p in u3.sym.pin_by_num.items():
     if p["name"] == "NC":
         pa = u3.pin_abs_num(pnum)
         if pa:
             sch.noconnect(pa[0], pa[1])
-
-# 3V3 decoupling
-c_3v3 = Instance("Device:C", reg["C"], "C8", "10uF", 350, 60, 0, "Capacitor_SMD:C_0805_2012Metric")
+# +3.3V rail: U3 VOUT -> C8 decoupling -> netlabel
+c_3v3 = Instance("Device:C", reg["C"], "C8", "10uF", 335, 75, 90, "Capacitor_SMD:C_0805_2012Metric")
 sch.add_instance(c_3v3)
-sch.connect(c_3v3, "1", "+3.3V")
+sch.route(u3, "VOUT", c_3v3, "1", "+3.3V")
 sch.connect(c_3v3, "2", "GND")
 
-# ---------------- ANALOG / ADC SECTION ----------------
-# Load cell (X1)
-x1 = Instance("Custom:LOAD_CELL", reg["LOAD_CELL"], "X1", "S-Beam 200kg", 60, 240, 0, "LoadCell:S_Beam_200kg")
+# ================= BLOCK D - LOAD CELL + ANALOG FILTER =================
+x1 = Instance("Custom:LOAD_CELL", reg["LOAD_CELL"], "X1", "S-Beam 200kg", 50, 175, 180, "LoadCell:S_Beam_200kg")
 sch.add_instance(x1)
-sch.connect(x1, "EXC+", "+3.3V")
+sch.connect(x1, "EXC+", "+3.3V")  # ratiometric excitation
 sch.connect(x1, "EXC-", "GND")
-sch.connect(x1, "SIG+", "SIG+")
-sch.connect(x1, "SIG-", "SIG-")
-
-# Differential filter R1/R2 series + caps
-r_sigp = Instance("Device:R", reg["R"], "R6", "1k", 110, 222, 0, "Resistor_SMD:R_0805_2012Metric")
+# SIG+ path: X1 -> R6 (series) -> AIN0
+r_sigp = Instance("Device:R", reg["R"], "R6", "1k", 120, 168.65, 90, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_sigp)
+sch.connect(x1, "SIG+", "SIG+")
 sch.connect(r_sigp, "1", "SIG+")
-sch.connect(r_sigp, "2", "AIN0")
-r_sign = Instance("Device:R", reg["R"], "R7", "1k", 110, 258, 0, "Resistor_SMD:R_0805_2012Metric")
+# SIG- path: X1 -> R7 (series) -> AIN1
+r_sign = Instance("Device:R", reg["R"], "R7", "1k", 120, 172.46, 90, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_sign)
+sch.connect(x1, "SIG-", "SIG-")
 sch.connect(r_sign, "1", "SIG-")
-sch.connect(r_sign, "2", "AIN1")
 
-c_diff = Instance("Device:C", reg["C"], "C1", "100nF", 165, 240, 90, "Capacitor_SMD:C_0402_1005Metric")
-sch.add_instance(c_diff)
-sch.connect(c_diff, "1", "AIN0")
-sch.connect(c_diff, "2", "AIN1")
-
-c_cm0 = Instance("Device:C", reg["C"], "C2", "10nF", 165, 205, 0, "Capacitor_SMD:C_0402_1005Metric")
-sch.add_instance(c_cm0)
-sch.connect(c_cm0, "1", "AIN0")
-sch.connect(c_cm0, "2", "GND")
-c_cm1 = Instance("Device:C", reg["C"], "C3", "10nF", 165, 275, 0, "Capacitor_SMD:C_0402_1005Metric")
-sch.add_instance(c_cm1)
-sch.connect(c_cm1, "1", "AIN1")
-sch.connect(c_cm1, "2", "GND")
-
-# ADS1220 (U4)
-u4 = Instance("Analog_ADC:ADS1220xPW", reg["ADS1220"], "U4", "ADS1220", 260, 250, 0, "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
+# ================= BLOCK E - ADS1220 ADC =================
+u4 = Instance("Analog_ADC:ADS1220xPW", reg["ADS1220"], "U4", "ADS1220", 235, 175, 0, "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
 sch.add_instance(u4)
-sch.connect(u4, "AVDD", "+3.3V")   # AVDD powered from LDO rail
+sch.connect(u4, "AVDD", "+3.3V")
 sch.connect(u4, "DVDD", "+3.3V")
 sch.connect(u4, "AVSS", "GND")
 sch.connect(u4, "DGND", "GND")
-sch.connect(u4, "REFP0", "+3.3V")  # ratiometric: ref = AVDD = +3.3V
+sch.connect(u4, "REFP0", "+3.3V")  # ratiometric reference = AVDD
 sch.connect(u4, "REFN0", "GND")
-sch.connect(u4, "AIN0/REFP1", "AIN0")
-sch.connect(u4, "AIN1", "AIN1")
-sch.connect(u4, "SCLK", "SPI_SCLK")
-sch.connect(u4, "DIN", "SPI_MOSI")
-sch.connect(u4, "DOUT/~{DRDY}", "SPI_MISO")
-sch.connect(u4, "~{CS}", "SPI_CS")
-sch.connect(u4, "~{DRDY}", "DRDY")
-sch.connect(u4, "CLK", "GND")  # use internal oscillator
-
-# unused ADC inputs -> no-connect
+sch.connect(u4, "CLK", "GND")  # internal oscillator
+# AIN0 / AIN1 wired from the filter resistors
+sch.route(r_sigp, "2", u4, "AIN0/REFP1", "AIN0")
+sch.route(r_sign, "2", u4, "AIN1", "AIN1")
+# Differential cap C1 across AIN0/AIN1 (wired to the AIN bus)
+c_diff = Instance("Device:C", reg["C"], "C1", "100nF", 190, 175, 90, "Capacitor_SMD:C_0402_1005Metric")
+sch.add_instance(c_diff)
+sch.connect(c_diff, "1", "AIN0")
+sch.connect(c_diff, "2", "AIN1")
+# Common-mode caps C2 (AIN0->GND) / C3 (AIN1->GND)
+c_cm0 = Instance("Device:C", reg["C"], "C2", "10nF", 190, 140, 0, "Capacitor_SMD:C_0402_1005Metric")
+sch.add_instance(c_cm0)
+sch.connect(c_cm0, "1", "AIN0")
+sch.connect(c_cm0, "2", "GND")
+c_cm1 = Instance("Device:C", reg["C"], "C3", "10nF", 190, 210, 0, "Capacitor_SMD:C_0402_1005Metric")
+sch.add_instance(c_cm1)
+sch.connect(c_cm1, "1", "AIN1")
+sch.connect(c_cm1, "2", "GND")
 for nc_pin in ["AIN2", "AIN3/REFN1"]:
     pa = u4.pin_abs(nc_pin)
     if pa:
         sch.noconnect(pa[0], pa[1])
-
-# AVDD decoupling (repointed to +3.3V rail)
-c_avdd = Instance("Device:C", reg["C"], "C4", "1uF", 300, 210, 0, "Capacitor_SMD:C_0805_2012Metric")
+# AVDD decoupling
+c_avdd = Instance("Device:C", reg["C"], "C4", "1uF", 300, 135, 0, "Capacitor_SMD:C_0805_2012Metric")
 sch.add_instance(c_avdd)
 sch.connect(c_avdd, "1", "+3.3V")
 sch.connect(c_avdd, "2", "GND")
 
-# ---------------- MCU SECTION ----------------
-# ESP32-C3-DevKitM-1 (U1) mounted in a 2x15 2.54mm socket on the PCB
-u1 = Instance("Custom:ESP32-C3-DevKitM-1", reg["ESP32"], "U1", "ESP32-C3-DevKitM-1", 430, 200, 0, "PCM_Espressif:ESP32-C3-DevKitM-1")
+# ================= BLOCK F - ESP32-C3-DevKitM-1 MCU =================
+u1 = Instance("Custom:ESP32-C3-DevKitM-1", reg["ESP32"], "U1", "ESP32-C3-DevKitM-1", 350, 185, 0, "RF_Module:ESP32-C3-DevKitM-1")
 sch.add_instance(u1)
-# DevKitM-1 symbol places all GND pins and both 3V3 pins at the SAME local
-# coordinate, so a single stub+label at that point junctions every pin.
-sch.connect_by_num(u1, "1", "GND")    # all 10 GND share position (0,-27.94)
-sch.connect_by_num(u1, "2", "+3.3V")  # both 3V3 share position (-2.54,27.94)
-sch.connect(u1, "GPIO4", "SPI_SCLK")
-sch.connect(u1, "GPIO3", "SPI_MOSI")
-sch.connect(u1, "GPIO2", "SPI_MISO")
-sch.connect(u1, "GPIO5", "SPI_CS")
-sch.connect(u1, "GPIO6", "DRDY")
+sch.connect_by_num(u1, "1", "GND")    # all 10 GND share position
+sch.connect_by_num(u1, "2", "+3.3V")  # both 3V3 share position
 sch.connect(u1, "GPIO18/USB_D+", "USB_D+")
 sch.connect(u1, "GPIO19/USB_D-", "USB_D-")
-sch.connect(u1, "GPIO8", "GPIO8")
-sch.connect(u1, "GPIO9", "GPIO9")
-# unused dev-kit pins (socket pins we do not route)
+
+# SPI wired from U4 right side to U1 left side (SCLK/MOSI/MISO face each other)
+sch.route(u4, "SCLK", u1, "GPIO4", "SPI_SCLK")
+sch.route(u4, "DIN", u1, "GPIO3", "SPI_MOSI")
+sch.route(u4, "DOUT/~{DRDY}", u1, "GPIO2", "SPI_MISO")
+# CS and DRDY are on U1's right side: netlabels (the shared pin column
+# there is too dense to route real wires without shorting neighbours)
+sch.connect(u4, "~{CS}", "SPI_CS")
+sch.connect(u1, "GPIO5", "SPI_CS")
+sch.connect(u4, "~{DRDY}", "DRDY")
+sch.connect(u1, "GPIO6", "DRDY")
+# unused dev-kit pins -> no-connect
 for nc in ["GPIO0", "GPIO1", "GPIO7", "GPIO10", "GPIO20/U0RXD", "GPIO21/U0TXD", "RST"]:
     pa = u1.pin_abs(nc)
     if pa:
         sch.noconnect(pa[0], pa[1])
-# 5V pins of the dev kit left floating (module powered via 3V3)
 for pnum, p in u1.sym.pin_by_num.items():
     if p["name"] == "5V":
         pa = u1.pin_abs_num(pnum)
         if pa:
             sch.noconnect(pa[0], pa[1])
-            break  # both 5V pins share the same position; one flag is enough
-
-# GPIO8 / GPIO9 strapping pull-ups (reliable boot from our power rail)
-r_g8 = Instance("Device:R", reg["R"], "R9", "10k", 495, 240, 0, "Resistor_SMD:R_0805_2012Metric")
+            break
+# GPIO8 / GPIO9 strapping pull-ups
+r_g8 = Instance("Device:R", reg["R"], "R9", "10k", 395, 168, 0, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_g8)
+sch.connect(u1, "GPIO8", "GPIO8")
 sch.connect(r_g8, "1", "GPIO8")
 sch.connect(r_g8, "2", "+3.3V")
-r_g9 = Instance("Device:R", reg["R"], "R10", "10k", 495, 260, 0, "Resistor_SMD:R_0805_2012Metric")
+r_g9 = Instance("Device:R", reg["R"], "R10", "10k", 395, 193, 0, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_g9)
+sch.connect(u1, "GPIO9", "GPIO9")
 sch.connect(r_g9, "1", "GPIO9")
 sch.connect(r_g9, "2", "GND")
 
 # Section annotations
-sch.text("POWER", 145, 60, 2.5)
-sch.text("ADC / LOAD CELL", 145, 320, 2.5)
-sch.text("MCU", 430, 60, 2.5)
+sch.text("USB + CHARGER", 100, 20, 2.5)
+sch.text("BATTERY + LDO", 200, 20, 2.5)
+sch.text("LOAD CELL + ADC", 100, 235, 2.5)
+sch.text("MCU", 350, 20, 2.5)
 
-# Power flags (drive the global nets by name; each placed on a netlabel anchor)
+# Power flags (drive the global nets by name)
 sch.power_at("PWR_5V", "+5V")
 sch.power_at("PWR_3V3", "+3.3V")
 sch.power_at("PWR_GND", "GND")
 sch.power_at("PWR_GND", "GND")
 sch.power_at("PWR_GND", "GND")
 sch.power_at("PWR_GND", "GND")
-sch.power_at("PWR_GND", "GND")
+# drive the rails so ERC sees a power source on each.  +3.3V and VBAT are
+# already driven by U3's VOUT and U2's BAT power-output pins.
+sch.power_flag("+5V", 20, 268)
+sch.power_flag("GND", 20, 282)
 sch.power_at("PWR_GND", "GND")
 
 out = sch.render()
