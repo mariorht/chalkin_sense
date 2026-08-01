@@ -16,11 +16,12 @@ Sé respetuoso e inclusivo. Cualquier comportamiento abusivo, discriminatorio o 
 
 ## Cómo empezar
 
-1. Haz un *fork* del repositorio.
-2. Crea una rama descriptiva: `git checkout -b feat/nombre-corto` o `fix/descripcion`.
-3. Realiza tus cambios.
-4. Comprueba que el firmware compila (ver [Estándares](#estándares-de-calidad)).
-5. Abre un Pull Request describiendo qué cambia y por qué.
+1. Instala el entorno de desarrollo: consulta [docs/instalacion.md](docs/instalacion.md).
+2. Haz un *fork* del repositorio.
+3. Crea una rama descriptiva: `git checkout -b feat/nombre-corto` o `fix/descripcion`.
+4. Realiza tus cambios.
+5. Comprueba que el firmware compila (ver [Estándares](#estándares-de-calidad)).
+6. Abre un Pull Request describiendo qué cambia y por qué.
 
 ## Cómo contribuir
 

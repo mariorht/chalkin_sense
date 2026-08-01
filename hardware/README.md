@@ -5,15 +5,14 @@ Diseño de hardware abierto (CERN-OHL-S-2.0) del dinamómetro BLE.
 ## Contenido
 
 ```
+chalkin_sense.kicad_pro   # Proyecto KiCad (raíz del repo, donde lo detecta el MCP)
+chalkin_sense.kicad_sch   # Esquemático (2 capas: digital + analógica)
+chalkin_sense.kicad_pcb   # PCB de 2 capas
 hardware/
-├── kicad/            # Proyecto KiCad: esquemático y PCB de 2 capas
-│   ├── chalkin_sense.kicad_pro
-│   ├── chalkin_sense.kicad_sch
-│   └── chalkin_sense.kicad_pcb
-└── mechanical/       # Carcasa lateral y piezas impresas en 3D (STL / STEP)
+└── mechanical/           # Carcasa lateral y piezas impresas en 3D (STL / STEP)
 ```
 
-> Estado: el proyecto KiCad está por crear. Ver requisitos de diseño a continuación.
+> **Nota:** los archivos de KiCad viven en la raíz del repositorio porque el MCP (`kicad-mcp-server`) los busca directamente en el directorio del proyecto. Los PDF/Gerbers exportados van a `output/`.
 
 ## Requisitos de diseño (resumen)
 

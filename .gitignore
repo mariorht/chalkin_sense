@@ -16,12 +16,13 @@
 *.uf2
 
 # KiCad (generados)
-hardware/kicad/*-backups/
-hardware/kicad/*.kicad_sch-bak
-hardware/kicad/*.kicad_pcb-bak
-hardware/kicad/fp-info-cache
-hardware/kicad/gerbers/
-hardware/kicad/plot/
+*.kicad_prl
+*-backups/
+*.kicad_sch-bak
+*.kicad_pcb-bak
+fp-info-cache
+gerbers/
+plot/
 
 # Fabricación / fabricación 3D
 hardware/mechanical/*.stl.bak

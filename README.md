@@ -45,14 +45,15 @@ Todo el proyecto (PCB, firmware, mecánica y documentación) es libre para usar,
 
 ```
 chalkin_sense/
-├── docs/                 # Documentación (especificación, calibración, protocolo BLE)
+├── chalkin_sense.kicad_pro/.sch/.pcb   # Proyecto KiCad (en la raíz, requerido por el MCP)
+├── docs/                 # Documentación (instalación, especificación, calibración, BLE)
 ├── hardware/
-│   ├── kicad/            # Diseño de PCB en KiCad (esquemático + layout)
 │   └── mechanical/       # Carcasa y piezas 3D (STL / CAD)
 ├── firmware/
 │   ├── platformio.ini    # Configuración de PlatformIO (ESP32-C3 + Arduino)
 │   ├── src/              # Código fuente del firmware
 │   └── include/          # Cabeceras
+├── scripts/              # Scripts de instalación del entorno
 ├── app/                  # Aplicación BLE (Web / móvil — en desarrollo)
 ├── LICENSE               # GPL-3.0 (firmware y software)
 └── LICENSE-HARDWARE      # CERN-OHL-S-2.0 (PCB, mecánica y diseño de hardware)
@@ -62,6 +63,7 @@ chalkin_sense/
 
 | Documento | Descripción |
 | :--- | :--- |
+| [Instalación](docs/instalacion.md) | Qué instalar y cómo: KiCad, MCP, PlatformIO |
 | [Especificación técnica](docs/especificacion.md) | Arquitectura completa, pautas de PCB y BOM |
 | [Calibración](docs/calibracion.md) | Proceso de tara y factor de escala |
 | [Protocolo BLE](docs/protocolo-ble.md) | Servicios, características y formato de datos |
