@@ -16,7 +16,7 @@ SPEC.loader.exec_module(exs)
 
 CUSTOM_DIR = "/tmp/opencode/chalkin"
 
-GRID = 0.635
+GRID = 1.27
 
 
 def uid() -> str:
@@ -24,7 +24,7 @@ def uid() -> str:
 
 
 def snap(v: float) -> float:
-    """Round a coordinate to the nearest KiCad connection grid (0.635mm)."""
+    """Round a coordinate to the nearest KiCad connection grid (1.27mm)."""
     return round(round(v / GRID) * GRID, 4)
 
 
@@ -193,6 +193,7 @@ class Sym:
                 "rot": int(at.group(3)),
                 "len": float(ln.group(1)),
                 "num": num.group(1) if num else None,
+                "name": nm.group(1),
             }
             self.pins[nm.group(1)] = info
             if info["num"]:
@@ -244,6 +245,25 @@ class Instance:
             arot = (p["rot"] + 270) % 360
         return (self.x + ax, self.y + ay, arot, p["type"], p["len"])
 
+    def pin_abs_num(self, num: str):
+        p = self.sym.pin_by_num.get(num)
+        if p is None:
+            return None
+        r = self.rot
+        if r == 0:
+            ax, ay = p["x"], -p["y"]
+            arot = p["rot"]
+        elif r == 90:
+            ax, ay = -p["y"], -p["x"]
+            arot = (p["rot"] + 90) % 360
+        elif r == 180:
+            ax, ay = -p["x"], p["y"]
+            arot = (p["rot"] + 180) % 360
+        elif r == 270:
+            ax, ay = p["y"], p["x"]
+            arot = (p["rot"] + 270) % 360
+        return (self.x + ax, self.y + ay, arot, p["type"], p["len"])
+
 
 # --------------------------------------------------------------------------
 # Symbol registry
@@ -258,7 +278,7 @@ SYM_DEFS = {
     "LED": ("Device:LED", "Device:LED"),
     "SW_PUSH": ("Switch:SW_Push", "Switch:SW_Push"),
     "CONN2": ("Connector_Generic:Conn_01x02", "Connector_Generic:Conn_01x02"),
-    "ESP32": ("Custom:ESP32-C3-MINI-1", "Custom:ESP32-C3-MINI-1"),
+    "ESP32": ("Custom:ESP32-C3-DevKitM-1", "Custom:ESP32-C3-DevKitM-1"),
     "LOAD_CELL": ("Custom:LOAD_CELL", "Custom:LOAD_CELL"),
     "PWR_5V": ("power:+5V", "power:+5V"),
     "PWR_3V3": ("power:+3.3V", "power:+3.3V"),
@@ -277,6 +297,16 @@ def build_registry():
             block = exs.get(f"{lib}:{symname}")
         # lib_symbols top-level name must carry the library prefix
         block = re.sub(r'\(symbol "([^"]+)"', f'(symbol "{lib_id}"', block, count=1)
+        if key == "ESP32":
+            # DevKitM-1 hides one of its two 3V3 pins; hidden power pins
+            # auto-connect by pin NAME, which would create a stray "3V3" net.
+            # Rename the hidden pin so it joins our +3.3V rail instead.
+            block = re.sub(
+                r'(\(pin power_in line[\s\S]*?\(hide yes\)[\s\S]*?\(name ")(3V3)(")',
+                r'\g<1>+3.3V\g<3>',
+                block,
+                count=1,
+            )
         blocks[key] = block
         reg[key] = Sym(block)
     return reg, blocks
@@ -298,20 +328,48 @@ class Schematic:
         self.instances.append(inst)
 
     def label(self, text, x, y, rot=0, size=1.27):
-        self.labels.append((text, x, y, rot, size, uid()))
+        self.labels.append((text, snap(x), snap(y), rot, size, uid()))
 
     def wire(self, x1, y1, x2, y2):
-        if (x1, y1) == (x2, y2):
+        if (snap(x1), snap(y1)) == (snap(x2), snap(y2)):
             return
-        self.wires.append((x1, y1, x2, y2, uid()))
+        self.wires.append((snap(x1), snap(y1), snap(x2), snap(y2), uid()))
 
     def noconnect(self, x, y):
-        self.no_connects.append((x, y, uid()))
+        self.no_connects.append((snap(x), snap(y), uid()))
 
     def text(self, txt, x, y, size=1.27):
-        self.texts.append((txt, x, y, size, uid()))
+        self.texts.append((txt, snap(x), snap(y), size, uid()))
 
     # -- connection helpers ------------------------------------------------
+    def connect_all(self, inst: Instance, pin_name: str, net: str):
+        """Connect every pin of `inst` whose name is `pin_name` to `net`."""
+        for pnum, p in inst.sym.pin_by_num.items():
+            if p.get("name") == pin_name:
+                self.connect_by_num(inst, pnum, net)
+
+    def connect_by_num(self, inst: Instance, pin_num: str, net: str):
+        """Draw a stub wire from the pin given by its number."""
+        p = inst.sym.pin_by_num.get(pin_num)
+        if p is None:
+            return
+        pa = inst.pin_abs_num(pin_num)
+        if pa is None:
+            return
+        x, y, rot, ptype, plen = pa
+        if rot == 0:
+            dx, dy, lrot = -2.54, 0.0, 0
+        elif rot == 180:
+            dx, dy, lrot = 2.54, 0.0, 0
+        elif rot == 90:
+            dx, dy, lrot = 0.0, 2.54, 90
+        elif rot == 270:
+            dx, dy, lrot = 0.0, -2.54, 90
+        else:
+            dx, dy, lrot = 0.0, 0.0, 0
+        self.wire(x, y, x + dx, y + dy)
+        self.label(net, x + dx, y + dy, lrot)
+
     def connect(self, inst: Instance, pin_name: str, net: str):
         """Draw a stub wire from the pin and place a netlabel at its end."""
         pa = inst.pin_abs(pin_name)
@@ -463,17 +521,21 @@ sch.lib_symbol_blocks = [convert_lib_to_sch(b) for b in blocks.values()]
 # USB-C connector (J1)
 j1 = Instance("Connector:USB_C_Receptacle_USB2.0_16P", reg["USB_C"], "J1", "USB_C_Receptacle", 50, 100, 0, "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12_Horizontal")
 sch.add_instance(j1)
-for pin in ["A4", "A9", "B4", "B9"]:
-    sch.connect(j1, pin, "+5V")
-for pin in ["A1", "A12", "B1", "B12"]:
-    sch.connect(j1, pin, "GND")
+# A9/B4/B9 share the same symbol position as A4 (single junction ties all VBUS)
+sch.connect(j1, "A4", "+5V")
+# A12/B1/B12 share the same symbol position as A1 (single junction ties all GND)
+sch.connect(j1, "A1", "GND")
 sch.connect(j1, "A5", "CC1")
 sch.connect(j1, "B5", "CC2")
 sch.connect(j1, "A6", "USB_D+")
 sch.connect(j1, "B6", "USB_D+")
 sch.connect(j1, "A7", "USB_D-")
 sch.connect(j1, "B7", "USB_D-")
-sch.connect(j1, "6", "GND")  # Shield
+# unused USB-C pins -> no-connect
+for nc_pin in ["S1", "A8", "B8"]:
+    pa = j1.pin_abs(nc_pin)
+    if pa:
+        sch.noconnect(pa[0], pa[1])
 
 # CC pull-down resistors
 r_cc1 = Instance("Device:R", reg["R"], "R4", "5.1k", 92, 115, 0, "Resistor_SMD:R_0805_2012Metric")
@@ -499,7 +561,7 @@ sch.connect(u2, "GND", "GND")
 sch.connect(u2, "BAT", "VBAT")
 sch.connect(u2, "PROG", "R_PROG")
 sch.connect(u2, "CE", "+5V")
-sch.connect(u2, "TEMP", "TEMP_NC")
+sch.connect(u2, "TEMP", "+5V")  # disable NTC sensing (tie TEMP to VCC)
 sch.connect(u2, "EPAD", "GND")
 # CHRG / STDBY LEDs
 sch.connect(u2, "~{CHRG}", "CHRG")
@@ -547,26 +609,27 @@ sch.connect(c_vbat, "2", "GND")
 u3 = Instance("Regulator_Linear:AP2112K-3.3", reg["AP2112"], "U3", "AP2112K-3.3", 300, 110, 0, "Package_TO_SOT_SMD:SOT-23-5")
 sch.add_instance(u3)
 sch.connect(u3, "VIN", "VBAT")
-sch.connect(u3, "VOUT", "+3V3")
+sch.connect(u3, "VOUT", "+3.3V")
 sch.connect(u3, "GND", "GND")
 sch.connect(u3, "EN", "VBAT")
-sch.connect(u3, "BYP", "BYP")
-c_byp = Instance("Device:C", reg["C"], "C7", "10nF", 332, 140, 0, "Capacitor_SMD:C_0402_1005Metric")
-sch.add_instance(c_byp)
-sch.connect(c_byp, "1", "BYP")
-sch.connect(c_byp, "2", "GND")
+# AP2112K (SOT25) has NO BYP pin: pin 4 is NC (no-connect)
+for pnum, p in u3.sym.pin_by_num.items():
+    if p["name"] == "NC":
+        pa = u3.pin_abs_num(pnum)
+        if pa:
+            sch.noconnect(pa[0], pa[1])
 
 # 3V3 decoupling
 c_3v3 = Instance("Device:C", reg["C"], "C8", "10uF", 350, 60, 0, "Capacitor_SMD:C_0805_2012Metric")
 sch.add_instance(c_3v3)
-sch.connect(c_3v3, "1", "+3V3")
+sch.connect(c_3v3, "1", "+3.3V")
 sch.connect(c_3v3, "2", "GND")
 
 # ---------------- ANALOG / ADC SECTION ----------------
 # Load cell (X1)
 x1 = Instance("Custom:LOAD_CELL", reg["LOAD_CELL"], "X1", "S-Beam 200kg", 60, 240, 0, "LoadCell:S_Beam_200kg")
 sch.add_instance(x1)
-sch.connect(x1, "EXC+", "+3V3")
+sch.connect(x1, "EXC+", "+3.3V")
 sch.connect(x1, "EXC-", "GND")
 sch.connect(x1, "SIG+", "SIG+")
 sch.connect(x1, "SIG-", "SIG-")
@@ -598,11 +661,11 @@ sch.connect(c_cm1, "2", "GND")
 # ADS1220 (U4)
 u4 = Instance("Analog_ADC:ADS1220xPW", reg["ADS1220"], "U4", "ADS1220", 260, 250, 0, "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
 sch.add_instance(u4)
-sch.connect(u4, "AVDD", "AVDD")
-sch.connect(u4, "DVDD", "+3V3")
+sch.connect(u4, "AVDD", "+3.3V")   # AVDD powered from LDO rail
+sch.connect(u4, "DVDD", "+3.3V")
 sch.connect(u4, "AVSS", "GND")
 sch.connect(u4, "DGND", "GND")
-sch.connect(u4, "REFP0", "AVDD")   # ratiometric: ref = AVDD
+sch.connect(u4, "REFP0", "+3.3V")  # ratiometric: ref = AVDD = +3.3V
 sch.connect(u4, "REFN0", "GND")
 sch.connect(u4, "AIN0/REFP1", "AIN0")
 sch.connect(u4, "AIN1", "AIN1")
@@ -613,54 +676,53 @@ sch.connect(u4, "~{CS}", "SPI_CS")
 sch.connect(u4, "~{DRDY}", "DRDY")
 sch.connect(u4, "CLK", "GND")  # use internal oscillator
 
-# AVDD decoupling
-c_avdd = Instance("Device:C", reg["C"], "C4", "1uF", 300, 210, 0, "Capacitor_SMD:C_0805_2012Metric")
-sch.add_instance(c_avdd)
-sch.connect(c_avdd, "1", "AVDD")
-sch.connect(c_avdd, "2", "GND")
-
-# ---------------- MCU SECTION ----------------
-# ESP32-C3-MINI-1 (U1)
-u1 = Instance("Custom:ESP32-C3-MINI-1", reg["ESP32"], "U1", "ESP32-C3-MINI-1", 430, 200, 0, "RF_Module:ESP32-C3-MINI-1")
-sch.add_instance(u1)
-sch.connect(u1, "3V3", "+3V3")
-for g in range(1, 3):
-    sch.connect(u1, "GND", "GND")
-sch.connect(u1, "EN", "EN")
-sch.connect(u1, "IO4", "SPI_SCLK")
-sch.connect(u1, "IO3", "SPI_MOSI")
-sch.connect(u1, "IO2", "SPI_MISO")
-sch.connect(u1, "IO5", "SPI_CS")
-sch.connect(u1, "IO6", "DRDY")
-sch.connect(u1, "IO18", "USB_D-")
-sch.connect(u1, "IO19", "USB_D+")
-sch.connect(u1, "IO8", "GPIO8")
-sch.connect(u1, "IO9", "GPIO9")
-# NC pins
-for nc in ["IO0", "IO1", "IO7", "IO10", "RXD0", "TXD0", "NC"]:
-    pa = u1.pin_abs(nc)
+# unused ADC inputs -> no-connect
+for nc_pin in ["AIN2", "AIN3/REFN1"]:
+    pa = u4.pin_abs(nc_pin)
     if pa:
         sch.noconnect(pa[0], pa[1])
 
-# EN pullup + reset cap + button
-r_en = Instance("Device:R", reg["R"], "R8", "10k", 470, 155, 0, "Resistor_SMD:R_0805_2012Metric")
-sch.add_instance(r_en)
-sch.connect(r_en, "1", "EN")
-sch.connect(r_en, "2", "+3V3")
-c_en = Instance("Device:C", reg["C"], "C9", "1uF", 470, 178, 0, "Capacitor_SMD:C_0805_2012Metric")
-sch.add_instance(c_en)
-sch.connect(c_en, "1", "EN")
-sch.connect(c_en, "2", "GND")
-sw1 = Instance("Switch:SW_Push", reg["SW_PUSH"], "SW1", "RESET", 500, 200, 0, "Button_Switch_SMD:SW_SPST_PTS645")
-sch.add_instance(sw1)
-sch.connect(sw1, "1", "EN")
-sch.connect(sw1, "2", "GND")
+# AVDD decoupling (repointed to +3.3V rail)
+c_avdd = Instance("Device:C", reg["C"], "C4", "1uF", 300, 210, 0, "Capacitor_SMD:C_0805_2012Metric")
+sch.add_instance(c_avdd)
+sch.connect(c_avdd, "1", "+3.3V")
+sch.connect(c_avdd, "2", "GND")
 
-# GPIO8 / GPIO9 strapping pull-ups
+# ---------------- MCU SECTION ----------------
+# ESP32-C3-DevKitM-1 (U1) mounted in a 2x15 2.54mm socket on the PCB
+u1 = Instance("Custom:ESP32-C3-DevKitM-1", reg["ESP32"], "U1", "ESP32-C3-DevKitM-1", 430, 200, 0, "PCM_Espressif:ESP32-C3-DevKitM-1")
+sch.add_instance(u1)
+# DevKitM-1 symbol places all GND pins and both 3V3 pins at the SAME local
+# coordinate, so a single stub+label at that point junctions every pin.
+sch.connect_by_num(u1, "1", "GND")    # all 10 GND share position (0,-27.94)
+sch.connect_by_num(u1, "2", "+3.3V")  # both 3V3 share position (-2.54,27.94)
+sch.connect(u1, "GPIO4", "SPI_SCLK")
+sch.connect(u1, "GPIO3", "SPI_MOSI")
+sch.connect(u1, "GPIO2", "SPI_MISO")
+sch.connect(u1, "GPIO5", "SPI_CS")
+sch.connect(u1, "GPIO6", "DRDY")
+sch.connect(u1, "GPIO18/USB_D+", "USB_D+")
+sch.connect(u1, "GPIO19/USB_D-", "USB_D-")
+sch.connect(u1, "GPIO8", "GPIO8")
+sch.connect(u1, "GPIO9", "GPIO9")
+# unused dev-kit pins (socket pins we do not route)
+for nc in ["GPIO0", "GPIO1", "GPIO7", "GPIO10", "GPIO20/U0RXD", "GPIO21/U0TXD", "RST"]:
+    pa = u1.pin_abs(nc)
+    if pa:
+        sch.noconnect(pa[0], pa[1])
+# 5V pins of the dev kit left floating (module powered via 3V3)
+for pnum, p in u1.sym.pin_by_num.items():
+    if p["name"] == "5V":
+        pa = u1.pin_abs_num(pnum)
+        if pa:
+            sch.noconnect(pa[0], pa[1])
+            break  # both 5V pins share the same position; one flag is enough
+
+# GPIO8 / GPIO9 strapping pull-ups (reliable boot from our power rail)
 r_g8 = Instance("Device:R", reg["R"], "R9", "10k", 495, 240, 0, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_g8)
 sch.connect(r_g8, "1", "GPIO8")
-sch.connect(r_g8, "2", "+3V3")
+sch.connect(r_g8, "2", "+3.3V")
 r_g9 = Instance("Device:R", reg["R"], "R10", "10k", 495, 260, 0, "Resistor_SMD:R_0805_2012Metric")
 sch.add_instance(r_g9)
 sch.connect(r_g9, "1", "GPIO9")
@@ -671,15 +733,15 @@ sch.text("POWER", 145, 60, 2.5)
 sch.text("ADC / LOAD CELL", 145, 320, 2.5)
 sch.text("MCU", 430, 60, 2.5)
 
-# Power flags (drive the global nets by name)
-sch._place_power("PWR_5V", 65.24, 121.0, 180)
-sch._place_power("PWR_3V3", 260.0, 51.0, 180)
-sch._place_power("PWR_GND", 50.0, 70.0, 0)
-sch._place_power("PWR_GND", 165.0, 138.0, 0)
-sch._place_power("PWR_GND", 260.0, 70.0, 0)
-sch._place_power("PWR_GND", 300.0, 124.0, 0)
-sch._place_power("PWR_GND", 110.0, 292.0, 0)
-sch._place_power("PWR_GND", 430.0, 224.0, 0)
+# Power flags (drive the global nets by name; each placed on a netlabel anchor)
+sch.power_at("PWR_5V", "+5V")
+sch.power_at("PWR_3V3", "+3.3V")
+sch.power_at("PWR_GND", "GND")
+sch.power_at("PWR_GND", "GND")
+sch.power_at("PWR_GND", "GND")
+sch.power_at("PWR_GND", "GND")
+sch.power_at("PWR_GND", "GND")
+sch.power_at("PWR_GND", "GND")
 
 out = sch.render()
 out_path = "/home/mario/proyectos/chalkin_sense/hardware/kicad/chalkin_sense/chalkin_sense.kicad_sch"
