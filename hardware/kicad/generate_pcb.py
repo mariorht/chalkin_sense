@@ -157,9 +157,9 @@ def placement_plan():
         "U4": (36.0, 44.0, 0),       # ADS1220
         "C4": (42.5, 46.0, 0),       # AVDD decoupling right at U4 pin9 (38.86,46.27)
         # --- MCU socket ---
-        # x=57.5 keeps U1's courtyard clear of the H2 mounting hole at (86,4):
-        # courtyard right edge = pos.x + 24.3 = 81.8 < 82.5 (H2 left edge)
-        "U1": (57.5, 8.0, 0),        # ESP32-C3-DevKitM-1 socket
+        # x=53 keeps U1's courtyard (right edge pos.x+24.3=77.3) clear of the
+        # H2 mounting hole at (86,4) and clear of C8/U3 (left, x<51).
+        "U1": (53.0, 8.0, 0),        # ESP32-C3-DevKitM-1 socket
         "R9": (84.0, 20.0, 0),       # GPIO8 strapping pull-up near U1 pin25
         "R10": (84.0, 15.0, 0),      # GPIO9 strapping pull-down near U1 pin26
     }
@@ -173,15 +173,51 @@ def mm(v):
 
 
 def add_board_outline(board):
-    shape = pcbnew.PCB_SHAPE(board)
-    shape.SetShape(pcbnew.SHAPE_T_RECT)
-    shape.SetLayer(pcbnew.Edge_Cuts)
-    shape.SetPosition(pcbnew.VECTOR2I(mm(0), mm(0)))
-    shape.SetEnd(pcbnew.VECTOR2I(mm(BW), mm(BH)))
-    board.Add(shape)
+    """90x60mm outline with corners rounded concentrically with the mounting holes.
+
+    Each corner arc is centred on its mounting hole (4,4)/(86,4)/(4,56)/(86,56)
+    with radius 4 (the hole's distance to the nearest board edge), so the copper
+    material around every hole is a uniform 4 - 1.6 = 2.4mm ring.
+    """
+    HX = 4.0  # hole x offset from left/right edges
+    HY = 4.0  # hole y offset from bottom edge
+    R = 4.0   # radius = distance from hole centre to nearest board edge
+
+    def line(x1, y1, x2, y2):
+        seg = pcbnew.PCB_SHAPE(board)
+        seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        seg.SetLayer(pcbnew.Edge_Cuts)
+        seg.SetStart(pcbnew.VECTOR2I(mm(x1), mm(y1)))
+        seg.SetEnd(pcbnew.VECTOR2I(mm(x2), mm(y2)))
+        seg.SetWidth(mm(0.1))
+        board.Add(seg)
+
+    def arc(cx, cy, sx, sy, ex, ey):
+        a = pcbnew.PCB_SHAPE(board)
+        a.SetShape(pcbnew.SHAPE_T_ARC)
+        a.SetLayer(pcbnew.Edge_Cuts)
+        a.SetCenter(pcbnew.VECTOR2I(mm(cx), mm(cy)))
+        a.SetStart(pcbnew.VECTOR2I(mm(sx), mm(sy)))
+        a.SetEnd(pcbnew.VECTOR2I(mm(ex), mm(ey)))
+        a.SetWidth(mm(0.1))
+        board.Add(a)
+
+    # straight edges between the corner arcs
+    line(R, 0, BW - R, 0)            # bottom: (4,0)->(86,0)
+    line(BW, R, BW, BH - R)          # right:  (90,4)->(90,56)
+    line(BW - R, BH, R, BH)          # top:    (86,60)->(4,60)
+    line(0, BH - R, 0, R)            # left:   (0,56)->(0,4)
+
+    # corner arcs, concentric with the mounting holes
+    arc(HX, HY, 0, HY, HX, 0)                         # bottom-left  c(4,4)  (0,4)->(4,0)
+    arc(BW - HX, HY, BW - HX, 0, BW, HY)              # bottom-right c(86,4) (86,0)->(90,4)
+    arc(BW - HX, BH - HY, BW, BH - HY, BW - HX, BH)   # top-right    c(86,56)(90,56)->(86,60)
+    arc(HX, BH - HY, HX, BH, 0, BH - HY)              # top-left     c(4,56) (4,60)->(0,56)
 
 
 def add_mounting_holes(board):
+    # Corner mounting holes (3.2mm, M3) at the 4 corners of the 90x60 board.
+    # U1 is placed at x=48 so its courtyard clears H2 at (86,4).
     for i, (x, y) in enumerate([(4, 4), (BW - 4, 4), (4, BH - 4), (BW - 4, BH - 4)], 1):
         fp = load_footprint("MountingHole:MountingHole_3.2mm_M3")
         fp.SetReference(f"H{i}")
@@ -274,8 +310,8 @@ def configure_design_rules(board):
 def add_board_text(board):
     """Model + version silkscreen text (between X1 and the logo)."""
     texts = [
-        ("CHALKIN SENSE", 53.0, 57.0, 1.6),
-        ("REV 0.2", 53.0, 54.5, 1.3),
+        ("CHALKIN SENSE", 59.0, 57.0, 1.6),
+        ("REV 0.2", 53.0, 53.0, 1.3),
     ]
     for label, x, y, h in texts:
         t = pcbnew.PCB_TEXT(board)
@@ -288,9 +324,18 @@ def add_board_text(board):
 
 
 def add_logo(board):
-    """Logo footprint is added by the user from the KiCad GUI (Edit > Place image).
-    Kept as a no-op so the board regenerates without it."""
-    return
+    """Re-place the user's logo footprint (added via KiCad GUI Place > Image).
+    The footprint was exported from the board to LOGO_user.kicad_mod so it
+    survives board regeneration."""
+    fp_path = HERE / "chalkin_sense" / "LOGO_user.kicad_mod"
+    if not fp_path.exists():
+        return
+    fp = pcbnew.FootprintLoad(str(HERE / "chalkin_sense" / "ChalkinLogo.pretty"), "LOGO")
+    if fp is None:
+        return
+    fp.SetReference("LOGO1")
+    fp.SetValue("")
+    board.Add(fp)
 
 
 
