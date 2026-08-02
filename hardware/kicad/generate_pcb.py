@@ -133,35 +133,35 @@ def placement_plan():
     return {
         # --- USB / charging input (left edge) ---
         "J1": (6.0, 30.0, 270),      # USB-C, plug faces -X (outside)
-        "C5": (14.0, 28.0, 0),       # VBUS decoupling, right of J1 VBUS (10.04,27.55)
-        "R4": (14.0, 25.0, 90),      # CC1 pulldown near J1 CC1 (10.04,28.75)
-        "R5": (14.0, 35.0, 90),      # CC2 pulldown near J1 CC2 (10.04,31.75)
-        "U2": (28.0, 30.0, 0),       # TP4056 charger
-        "R3": (23.0, 34.0, 90),      # PROG set (2k -> 500mA), below U2
-        "C6": (34.0, 31.0, 90),      # VBAT bulk near U2 pin5 (30.48,31.91)
-        "R1": (32.0, 26.0, 0),       # CHRG LED current limit
-        "D1": (36.0, 26.0, 0),       # CHRG LED
-        "R2": (32.0, 34.0, 0),       # STDBY LED current limit
-        "D2": (36.0, 34.0, 0),       # STDBY LED
+        "C1": (14.0, 28.0, 0),       # VBUS decoupling (was C5), right of J1 VBUS
+        "R1": (14.0, 25.0, 90),      # CC1 pulldown (was R4) near J1 CC1
+        "R2": (14.0, 35.0, 90),      # CC2 pulldown (was R5) near J1 CC2
+        "U1": (28.0, 30.0, 0),       # TP4056 charger (was U2)
+        "R7": (23.0, 34.0, 90),      # PROG set (was R3, 2k -> 500mA)
+        "C5": (34.0, 31.0, 90),      # VBAT bulk (was C6) near U1 pin5
+        "R3": (29.0, 23.5, 90),      # CHRG LED current limit (moved to left edge)
+        "D1": (32.5, 6.0, 90),       # CHRG LED (moved to bottom-left edge)
+        "R4": (24.0, 23.5, 90),      # STDBY LED current limit (moved to left edge)
+        "D2": (27.5, 6.0, -90),      # STDBY LED (moved to bottom-left edge)
         # --- battery + LDO ---
-        "J2": (42.0, 8.0, 0),        # JST-PH battery (bottom edge)
+        "J2": (40.5, 8.0, 0),       # JST-PH battery (bottom edge, horizontal)
         "U3": (44.0, 30.0, 0),       # AP2112 LDO
-        "C8": (49.0, 31.0, 0),       # +3.3V decoupling right at U3 pin5 (45.14,32.05)
+        "C6": (49.0, 31.0, 0),       # +3.3V decoupling (was C8) right at U3 pin5
         # --- load cell + analog filter + ADC ---
-        "X1": (24.0, 53.0, 0),       # S-Beam borna 4P, esquina inf-izq, lejos de U1
-        "R6": (14.0, 48.0, 90),      # SIG+ series, X1 pin2 (29.1,53) -> U4 AIN0
-        "R7": (14.0, 53.0, 90),      # SIG- series, X1 pin4 (39.2,53) -> U4 AIN1
-        "C1": (14.0, 43.0, 90),      # differential 100nF across AIN0/AIN1
-        "C2": (12.0, 42.0, 0),       # CM AIN0 -> GND
-        "C3": (16.0, 42.0, 0),       # CM AIN1 -> GND
-        "U4": (36.0, 39.0, 0),       # ADS1220 (moved up clear of X1, bbox y33.7..42.3)
-        "C4": (42.5, 41.0, 0),       # AVDD decoupling right at U4 pin9 (38.86,41.27)
+        "X1": (24.0, 53.0, 0),       # S-Beam borna 4P, esquina inf-izq
+        "R5": (14.0, 48.0, 90),      # SIG+ series (was R6), X1 pin2 -> U2 AIN0
+        "R6": (14.0, 53.0, 90),      # SIG- series (was R7), X1 pin4 -> U2 AIN1
+        "C3": (14.0, 43.0, 90),      # differential (was C1) across AIN0/AIN1
+        "C2": (12.0, 42.0, 0),       # CM AIN0 (was C2) -> GND
+        "C4": (16.0, 42.0, 0),       # CM AIN1 (was C3) -> GND
+        "U2": (36.0, 39.0, 0),       # ADS1220 (was U4)
+        "C7": (42.5, 41.0, 0),       # +3.3V bulk (new 10uF) near U2 AVDD
         # --- MCU socket ---
-        # x=53 keeps U1's courtyard (right edge pos.x+24.3=77.3) clear of the
-        # H2 mounting hole at (86,4) and clear of C8/U3 (left, x<51).
-        "U1": (53.0, 8.0, 0),        # ESP32-C3-DevKitM-1 socket
-        "R9": (84.0, 20.0, 0),       # GPIO8 strapping pull-up near U1 pin25
-        "R10": (84.0, 15.0, 0),      # GPIO9 strapping pull-down near U1 pin26
+        # x=53 keeps U4's courtyard (right edge pos.x+24.3=77.3) clear of the
+        # H2 mounting hole at (86,4) and clear of C6/U3 (left, x<51).
+        "U4": (53.0, 8.0, 0),        # ESP32-C3-DevKitM-1 socket (was U1)
+        "R8": (84.0, 20.0, 0),       # GPIO8 strapping pull-up (was R9) near U4 pin25
+        "R9": (84.0, 15.0, 0),       # GPIO9 strapping pull-down (was R10) near U4 pin26
     }
 
 
@@ -244,7 +244,7 @@ def place_component(board, ref, value, fp_id, x, y, rot):
     fp.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
     fp.SetOrientationDegrees(rot)
     # hide reference text where it would overlap copper in dense areas
-    if ref in ("C5", "R4", "R5", "C6", "R2", "U1", "U4"):
+    if ref in ("C1", "R1", "R2", "C5", "R4", "U2", "U4", "C2", "C3", "C4"):
         fp.Reference().SetVisible(False)
     board.Add(fp)
     return fp
@@ -310,9 +310,9 @@ def configure_design_rules(board):
 def add_board_text(board):
     """Model + version silkscreen text (between X1 and the logo)."""
     texts = [
-        ("CHALKIN SENSE", 59.0, 57.0, 1.6),
-        ("www.chalkin.es", 59.0, 53.8, 0.9),
-        ("REV 0.2", 51.0, 51.5, 1.3),
+        ("CHALKIN SENSE", 58.5, 57.0, 1.6),
+        ("www.chalkin.es", 54.5, 54.5, 0.9),
+        ("REV 0.2", 53.0, 52.5, 1.3),
     ]
     for label, x, y, h in texts:
         t = pcbnew.PCB_TEXT(board)
@@ -329,10 +329,10 @@ def add_pin_labels(board):
     is clear. X1 pins are at y=53 (pitch 5.08mm), labels sit below at y~49.
     J2 pins are at y=8 (pitch 2mm), labels sit above at y~12."""
     x1_labels = [
-        ("+3.3V", 24.0, 44.6, 0.8),
-        ("/SIG+", 29.08, 44.6, 0.8),
-        ("GND", 34.16, 44.6, 0.8),
-        ("/SIG-", 39.24, 44.6, 0.8),
+        ("+3.3V", 24.0, 46.5, 0.8),
+        ("/SIG+", 29.08, 46.5, 0.8),
+        ("GND", 34.16, 46.5, 0.8),
+        ("/SIG-", 39.24, 46.5, 0.8),
     ]
     for label, x, y, h in x1_labels:
         t = pcbnew.PCB_TEXT(board)
@@ -343,16 +343,17 @@ def add_pin_labels(board):
         t.SetTextThickness(int(0.2 * 1e6))
         board.Add(t)
     j2_labels = [
-        ("VBAT", 43.0, 12.2, 0.8),
-        ("GND", 39.0, 12.2, 0.8),
+        ("VBAT", 40.0, 4.5, 0.8, 0),
+        ("GND", 43.5, 4.5, 0.8, 0),
     ]
-    for label, x, y, h in j2_labels:
+    for label, x, y, h, rot in j2_labels:
         t = pcbnew.PCB_TEXT(board)
         t.SetText(label)
         t.SetLayer(pcbnew.F_SilkS)
         t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
         t.SetTextSize(pcbnew.VECTOR2I(int(h * 1e6), int(h * 1e6)))
         t.SetTextThickness(int(0.2 * 1e6))
+        t.SetTextAngle(pcbnew.EDA_ANGLE(rot, pcbnew.DEGREES_T))
         board.Add(t)
 
 
@@ -433,12 +434,10 @@ def fix_reference_positions():
     fields, so we edit the saved .kicad_pcb text directly."""
     moves = {
         # ref: (old_at, new_at) - (at X Y ROT) of the Reference property
-        "C1": ("0 -1.16 90", "-1.6 0 90"),
-        "C2": ("0 -1.16 0", "0 -2.0 0"),
-        "C3": ("0 -1.16 0", "0 -2.0 0"),
-        # X1: keep reference text close to the connector (above), pin labels
-        # below it
-        "X1": ("7.62 -6.32 0", "7.62 -6.32 0"),
+        # user-moved reference text positions (moved in the KiCad GUI)
+        "D2": ("0 -1.65 0", "2.5 0 0"),
+        "J2": ("1 -2.9 0", "-3.5 0.5 0"),
+        "X1": ("7.62 -6.32 0", "19 -0.5 0"),
     }
     txt = BOARD_PATH.read_text()
     for ref, (old, new) in moves.items():
