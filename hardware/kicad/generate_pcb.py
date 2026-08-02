@@ -144,7 +144,7 @@ def placement_plan():
         "R2": (32.0, 34.0, 0),       # STDBY LED current limit
         "D2": (36.0, 34.0, 0),       # STDBY LED
         # --- battery + LDO ---
-        "J2": (42.0, 8.0, 180),      # JST-PH battery (bottom edge)
+        "J2": (42.0, 8.0, 0),        # JST-PH battery (bottom edge)
         "U3": (44.0, 30.0, 0),       # AP2112 LDO
         "C8": (49.0, 31.0, 0),       # +3.3V decoupling right at U3 pin5 (45.14,32.05)
         # --- load cell + analog filter + ADC ---
@@ -154,8 +154,8 @@ def placement_plan():
         "C1": (14.0, 43.0, 90),      # differential 100nF across AIN0/AIN1
         "C2": (12.0, 42.0, 0),       # CM AIN0 -> GND
         "C3": (16.0, 42.0, 0),       # CM AIN1 -> GND
-        "U4": (36.0, 44.0, 0),       # ADS1220
-        "C4": (42.5, 46.0, 0),       # AVDD decoupling right at U4 pin9 (38.86,46.27)
+        "U4": (36.0, 39.0, 0),       # ADS1220 (moved up clear of X1, bbox y33.7..42.3)
+        "C4": (42.5, 41.0, 0),       # AVDD decoupling right at U4 pin9 (38.86,41.27)
         # --- MCU socket ---
         # x=53 keeps U1's courtyard (right edge pos.x+24.3=77.3) clear of the
         # H2 mounting hole at (86,4) and clear of C8/U3 (left, x<51).
@@ -244,7 +244,7 @@ def place_component(board, ref, value, fp_id, x, y, rot):
     fp.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
     fp.SetOrientationDegrees(rot)
     # hide reference text where it would overlap copper in dense areas
-    if ref in ("C5", "R4", "R5", "C6", "R2", "U1"):
+    if ref in ("C5", "R4", "R5", "C6", "R2", "U1", "U4"):
         fp.Reference().SetVisible(False)
     board.Add(fp)
     return fp
@@ -311,7 +311,8 @@ def add_board_text(board):
     """Model + version silkscreen text (between X1 and the logo)."""
     texts = [
         ("CHALKIN SENSE", 59.0, 57.0, 1.6),
-        ("REV 0.2", 53.0, 53.0, 1.3),
+        ("www.chalkin.es", 59.0, 53.8, 0.9),
+        ("REV 0.2", 51.0, 51.5, 1.3),
     ]
     for label, x, y, h in texts:
         t = pcbnew.PCB_TEXT(board)
@@ -320,6 +321,38 @@ def add_board_text(board):
         t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
         t.SetTextSize(pcbnew.VECTOR2I(int(h * 1e6), int(h * 1e6)))
         t.SetTextThickness(int(0.25 * 1e6))
+        board.Add(t)
+
+
+def add_pin_labels(board):
+    """Silkscreen pin labels on X1 (load cell borna) and J2 (battery) so wiring
+    is clear. X1 pins are at y=53 (pitch 5.08mm), labels sit below at y~49.
+    J2 pins are at y=8 (pitch 2mm), labels sit above at y~12."""
+    x1_labels = [
+        ("+3.3V", 24.0, 44.6, 0.8),
+        ("/SIG+", 29.08, 44.6, 0.8),
+        ("GND", 34.16, 44.6, 0.8),
+        ("/SIG-", 39.24, 44.6, 0.8),
+    ]
+    for label, x, y, h in x1_labels:
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(label)
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+        t.SetTextSize(pcbnew.VECTOR2I(int(h * 1e6), int(h * 1e6)))
+        t.SetTextThickness(int(0.2 * 1e6))
+        board.Add(t)
+    j2_labels = [
+        ("VBAT", 43.0, 12.2, 0.8),
+        ("GND", 39.0, 12.2, 0.8),
+    ]
+    for label, x, y, h in j2_labels:
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(label)
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+        t.SetTextSize(pcbnew.VECTOR2I(int(h * 1e6), int(h * 1e6)))
+        t.SetTextThickness(int(0.2 * 1e6))
         board.Add(t)
 
 
@@ -386,10 +419,33 @@ def main():
     add_gnd_zones(board, netnodes, nets["GND"])
     add_gnd_vias(board, nets["GND"])
     add_board_text(board)
+    add_pin_labels(board)
     add_logo(board)
 
     pcbnew.SaveBoard(str(BOARD_PATH), board)
+    fix_reference_positions()
     print(f"saved {BOARD_PATH}: {len(plan)} footprints, {len(netnodes)} nets")
+
+
+def fix_reference_positions():
+    """Move reference silkscreen text out from under the component body so it
+    stays readable after soldering. The PCB_FIELD API is unreliable for moving
+    fields, so we edit the saved .kicad_pcb text directly."""
+    moves = {
+        # ref: (old_at, new_at) - (at X Y ROT) of the Reference property
+        "C1": ("0 -1.16 90", "-1.6 0 90"),
+        "C2": ("0 -1.16 0", "0 -2.0 0"),
+        "C3": ("0 -1.16 0", "0 -2.0 0"),
+        # X1: keep reference text close to the connector (above), pin labels
+        # below it
+        "X1": ("7.62 -6.32 0", "7.62 -6.32 0"),
+    }
+    txt = BOARD_PATH.read_text()
+    for ref, (old, new) in moves.items():
+        pattern = r'\(property "Reference" "' + ref + r'"[^\n]*\n\s*\(at ' + re.escape(old) + r'\)'
+        n = re.subn(pattern, lambda m: m.group(0).replace(old, new), txt)
+        txt = n[0]
+    BOARD_PATH.write_text(txt)
 
 
 if __name__ == "__main__":
