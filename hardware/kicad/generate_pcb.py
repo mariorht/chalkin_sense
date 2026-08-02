@@ -259,6 +259,15 @@ def assign_nets(board, pinmap, nets):
         if pad is None:
             continue
         pad.SetNet(nets[net])
+    # FreeRouting sometimes splits a net into "X_1" for one pad of a multi-pad
+    # net (e.g. ESP32 5V pins 13/14). Force the trailing pads back onto the
+    # base net so no short/no-connect is introduced.
+    for f in board.GetFootprints():
+        ref = f.GetReference()
+        for p in f.Pads():
+            n = p.GetNetname()
+            if n.endswith("_1") and n[:-2] in nets:
+                p.SetNet(nets[n[:-2]])
 
 
 def add_gnd_zones(board, netnodes, net):
