@@ -94,9 +94,14 @@ def load_footprint(fp_id):
     instance across placements would overwrite the reference/pads of every
     previously placed component that shares the same footprint library entry.
     """
-    lib, name = fp_id.split(":", 1)
+    if ":" in fp_id:
+        lib, name = fp_id.split(":", 1)
+    else:
+        lib, name = fp_id, fp_id
     if lib == "LoadCell":
         d = str(LOADCELL_PRETTY)
+    elif lib == "LOGO_Chalkin":
+        d = str(BOARD_PATH.parent)
     else:
         d = find_lib_dir(lib)
         if not d:
@@ -143,14 +148,14 @@ def placement_plan():
         "U3": (44.0, 30.0, 0),       # AP2112 LDO
         "C8": (49.0, 31.0, 0),       # +3.3V decoupling right at U3 pin5 (45.14,32.05)
         # --- load cell + analog filter + ADC ---
-        "X1": (48.0, 53.0, 0),       # S-Beam borna 4P (terminal de tornillo), cables salen abajo
-        "R6": (38.0, 48.0, 90),      # SIG+ series, X1 pin2 (53.08,53) -> U4 AIN0
-        "R7": (38.0, 53.0, 90),      # SIG- series, X1 pin4 (63.24,53) -> U4 AIN1
-        "C1": (38.0, 43.0, 90),      # differential 100nF across AIN0/AIN1
-        "C2": (36.0, 42.0, 0),       # CM AIN0 -> GND
-        "C3": (40.0, 42.0, 0),       # CM AIN1 -> GND
-        "U4": (44.0, 36.0, 0),       # ADS1220
-        "C4": (51.0, 38.0, 0),       # AVDD decoupling right at U4 pin9 (46.86,38.27)
+        "X1": (24.0, 53.0, 0),       # S-Beam borna 4P, esquina inf-izq, lejos de U1
+        "R6": (14.0, 48.0, 90),      # SIG+ series, X1 pin2 (29.1,53) -> U4 AIN0
+        "R7": (14.0, 53.0, 90),      # SIG- series, X1 pin4 (39.2,53) -> U4 AIN1
+        "C1": (14.0, 43.0, 90),      # differential 100nF across AIN0/AIN1
+        "C2": (12.0, 42.0, 0),       # CM AIN0 -> GND
+        "C3": (16.0, 42.0, 0),       # CM AIN1 -> GND
+        "U4": (36.0, 44.0, 0),       # ADS1220
+        "C4": (42.5, 46.0, 0),       # AVDD decoupling right at U4 pin9 (38.86,46.27)
         # --- MCU socket ---
         # x=57.5 keeps U1's courtyard clear of the H2 mounting hole at (86,4):
         # courtyard right edge = pos.x + 24.3 = 81.8 < 82.5 (H2 left edge)
@@ -203,7 +208,7 @@ def place_component(board, ref, value, fp_id, x, y, rot):
     fp.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
     fp.SetOrientationDegrees(rot)
     # hide reference text where it would overlap copper in dense areas
-    if ref in ("C5", "R4", "R5", "C6", "R2"):
+    if ref in ("C5", "R4", "R5", "C6", "R2", "U1"):
         fp.Reference().SetVisible(False)
     board.Add(fp)
     return fp
@@ -267,10 +272,10 @@ def configure_design_rules(board):
 
 
 def add_board_text(board):
-    """Model + version silkscreen text (top, clear of components)."""
+    """Model + version silkscreen text (between X1 and the logo)."""
     texts = [
-        ("CHALKIN SENSE", 30.0, 57.0, 2.0),
-        ("REV 0.2", 30.0, 54.5, 1.5),
+        ("CHALKIN SENSE", 53.0, 57.0, 1.6),
+        ("REV 0.2", 53.0, 54.5, 1.3),
     ]
     for label, x, y, h in texts:
         t = pcbnew.PCB_TEXT(board)
@@ -282,13 +287,19 @@ def add_board_text(board):
         board.Add(t)
 
 
+def add_logo(board):
+    """Logo footprint is added by the user from the KiCad GUI (Edit > Place image).
+    Kept as a no-op so the board regenerates without it."""
+    return
+
+
+
 def add_gnd_vias(board, gnd_net):
     """Stitching vias tying the F.Cu/B.Cu GND zones together around the board."""
     positions = [
         (20, 20), (40, 20), (60, 20),
-        (20, 40), (40, 40),
-        (78, 30), (30, 50),
-        (12, 45), (12, 16), (46, 10), (78, 10),
+        (20, 40), (50, 12),
+        (12, 16), (12, 45), (46, 10), (30, 50), (78, 10), (74, 26),
     ]
     for x, y in positions:
         via = pcbnew.PCB_VIA(board)
@@ -330,6 +341,7 @@ def main():
     add_gnd_zones(board, netnodes, nets["GND"])
     add_gnd_vias(board, nets["GND"])
     add_board_text(board)
+    add_logo(board)
 
     pcbnew.SaveBoard(str(BOARD_PATH), board)
     print(f"saved {BOARD_PATH}: {len(plan)} footprints, {len(netnodes)} nets")
