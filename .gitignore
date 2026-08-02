@@ -30,7 +30,11 @@ plot/
 ~*.lck
 
 # Salidas generadas por herramientas (MCP/scripts): renders, reportes, STEP, temporales
-hardware/kicad/chalkin_sense/output/
+# (se sube a git: output/jlcpcb/ con los archivos de fabricación para JLCPCB)
+hardware/kicad/chalkin_sense/output/*
+!hardware/kicad/chalkin_sense/output/jlcpcb/
+!hardware/kicad/chalkin_sense/output/jlcpcb/
+!hardware/kicad/chalkin_sense/output/jlcpcb/**
 
 # Fabricación / fabricación 3D
 hardware/mechanical/*.stl.bak
