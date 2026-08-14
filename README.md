@@ -64,6 +64,7 @@ chalkin_sense/
 | Documento | Descripción |
 | :--- | :--- |
 | [Instalación](docs/instalacion.md) | Qué instalar y cómo: KiCad, MCP, PlatformIO |
+| [Guía de desarrollo](docs/guia-desarrollo.md) | Cómo desarrollar el firmware solo con la devkit (modo simulación) |
 | [Especificación técnica](docs/especificacion.md) | Arquitectura completa, pautas de PCB y BOM |
 | [Calibración](docs/calibracion.md) | Proceso de tara y factor de escala |
 | [Protocolo BLE](docs/protocolo-ble.md) | Servicios, características y formato de datos |
@@ -72,12 +73,21 @@ chalkin_sense/
 
 ```bash
 cd firmware
-pio run                    # Compilar
+pio run                    # Compilar (entorno simulación por defecto)
+pio run -e esp32-c3        # Compilar para hardware real (ADS1220)
 pio run -t upload          # Flashear el ESP32-C3
 pio device monitor         # Monitor serie (115200 baud)
 ```
 
+- Dos entornos: `esp32-c3-sim` (fuente sintética, desarrollo sin sensores) y
+  `esp32-c3` (ADS1220 real). Solo cambia la fuente de datos; BLE, calibración
+  y métricas son idénticos.
+- Cliente de prueba: Web Bluetooth en `app/index.html`
+  (`cd app && python3 -m http.server 8080`).
+- Probarlo desde el móvil (misma WiFi): [guia-desarrollo.md](docs/guia-desarrollo.md) § 4.
+
 Requisitos: [PlatformIO Core](https://platformio.org/) (o VSCode con la extensión PlatformIO).
+Detalle completo en [docs/guia-desarrollo.md](docs/guia-desarrollo.md).
 
 ## Hardware
 
@@ -89,11 +99,12 @@ Requisitos: [PlatformIO Core](https://platformio.org/) (o VSCode con la extensi�
 
 - [x] Especificación técnica y BOM
 - [x] Boceto de arquitectura de firmware (PlatformIO)
-- [ ] Esquemático y layout de PCB en KiCad
-- [ ] Driver del ADS1220 (SPI, modo continuo, interrupción DRDY)
-- [ ] Perfil BLE (streaming de fuerza + tara + calibración)
+- [x] Esquemático y layout de PCB en KiCad (pedida)
+- [x] Firmware de juguete: pipeline completo en modo simulación + NimBLE (streaming batched, comandos, NVS, métricas)
+- [ ] Driver del ADS1220 (SPI, modo continuo, interrupción DRDY) — código listo, pendiente de prueba con hardware
+- [ ] Perfil BLE final (streaming de fuerza + tara + calibración)
 - [ ] Carcasa 3D
-- [ ] App BLE (Web / móvil — por decidir)
+- [ ] App BLE (Web Bluetooth / móvil — por decidir)
 
 ## Licencias
 

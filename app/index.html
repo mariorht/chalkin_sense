@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalkin Sense · Test</title>
+<style>
+  :root { --bg:#111; --fg:#ddd; --accent:#4caf50; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:14px/1.4 system-ui, sans-serif; padding:16px; }
+  h1 { font-size:18px; margin:0 0 12px; }
+  header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  button { background:#333; color:#fff; border:1px solid #555; border-radius:6px;
+           padding:6px 12px; cursor:pointer; }
+  button:hover { background:#444; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#000; }
+  button.danger { background:#c62828; border-color:#c62828; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  #status { padding:4px 10px; border-radius:6px; background:#333; font-size:13px; }
+  #status.on { background:#1b5e20; }
+  .grid { display:grid; grid-template-columns:1fr 260px; gap:16px; margin-top:12px; }
+  @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  canvas { width:100%; height:320px; background:#000; border:1px solid #333; border-radius:6px; }
+  #big { font-size:48px; font-weight:700; text-align:center; }
+  .metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .metric { background:#1c1c1c; border:1px solid #333; border-radius:6px; padding:8px 12px; }
+  .metric b { font-size:22px; display:block; }
+  .metric span { font-size:12px; color:#999; }
+  #log { background:#000; border:1px solid #333; border-radius:6px; height:200px;
+         overflow-y:auto; font:12px/1.5 monospace; padding:8px; margin-top:12px; }
+  .btnrow { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chalkin Sense · Cliente de prueba (Web Bluetooth)</h1>
+  <button id="btnConnect" class="primary">Conectar</button>
+  <button id="btnDisconnect" class="danger" disabled>Desconectar</button>
+  <span id="status">Desconectado</span>
+</header>
+
+<div class="grid">
+  <div>
+    <canvas id="chart" width="800" height="320"></canvas>
+    <div class="metrics">
+      <div class="metric"><span>Fuerza actual</span><b id="cur">0.0 kg</b></div>
+      <div class="metric"><span>Pico (ventana)</span><b id="peak">0.0 kg</b></div>
+      <div class="metric"><span>RFD (máx)</span><b id="rfd">0.0 kg/s</b></div>
+      <div class="metric"><span>TUT</span><b id="tut">0.0 s</b></div>
+    </div>
+    <div class="btnrow">
+      <button data-cmd="TARA">TARA</button>
+      <button data-cmd="CAL 10">CAL 10</button>
+      <button data-cmd="CAL 20">CAL 20</button>
+      <button data-cmd="GETCAL">GETCAL</button>
+      <button data-cmd="STATS">STATS</button>
+      <button data-cmd="SIM_PULL">SIM_PULL</button>
+      <button data-cmd="SIM_AUTO" id="btnAuto">SIM_AUTO: on</button>
+      <button data-cmd="RESET" class="danger">RESET</button>
+    </div>
+  </div>
+  <div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+const SERVICE = "8f3a2b1e-5c4a-4d6e-9f20-4a1b2c3d4e5f";
+const FORCE   = "8f3a2b1e-5c4a-4d6e-9f20-4a1b2c3d4e60";
+const CTRL    = "8f3a2b1e-5c4a-4d6e-9f20-4a1b2c3d4e61";
+
+const PULL_THR = 2.0; // kg, umbral para detectar pulls en el cliente
+const WINDOW_MS = 6000;
+
+let device = null, server = null, forceChar = null, ctrlChar = null;
+let samples = [];           // {t, kg} con t relativo al primer instante
+let seqSeen = new Map();    // seguidor de secuencias por reconnect
+let lastSeq = null;
+let lostPackets = 0;
+let rfdMax = 0, tutAcc = 0, pullActive = false, pullStart = null, pullRfd = 0, pullLastKg = null, pullLastT = null;
+
+const $ = id => document.getElementById(id);
+
+// Diagnóstico al cargar (ayuda si Web Bluetooth no aparece disponible)
+log(`URL: ${location.href} · contexto seguro: ${window.isSecureContext} · Web Bluetooth: ${!!navigator.bluetooth}`);
+
+function log(msg) {
+  const d = document.createElement("div");
+  d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  $("log").prepend(d);
+}
+
+function setStatus(s, on) {
+  const el = $("status");
+  el.textContent = s;
+  el.className = on ? "on" : "";
+}
+
+async function connect() {
+  if (!navigator.bluetooth) {
+    const why = !window.isSecureContext
+      ? "No es un contexto seguro. Abre la página como http://localhost:8080 (no file:// ni una IP)."
+      : "Web Bluetooth no está disponible en este navegador. Usa Chrome o Edge.";
+    log("ERROR: " + why);
+    return;
+  }
+  try {
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ name: "ChalkinSense" }],
+      optionalServices: [SERVICE],
+    });
+    device.addEventListener("gattserverdisconnected", onDisconnected);
+    server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SERVICE);
+    forceChar = await svc.getCharacteristic(FORCE);
+    ctrlChar  = await svc.getCharacteristic(CTRL);
+    await ctrlChar.startNotifications();
+    await forceChar.startNotifications();
+    forceChar.addEventListener("characteristicvaluechanged", onForce);
+    ctrlChar.addEventListener("characteristicvaluechanged", onCtrl);
+    resetClient();
+    $("btnConnect").disabled = true;
+    $("btnDisconnect").disabled = false;
+    setStatus("Conectado", true);
+    log(`Conectado a ${device.name} · MTU ${server.mtu}`);
+  } catch (e) {
+    log("ERROR: " + e.message);
+  }
+}
+
+function disconnect() {
+  if (device && device.gatt.connected) device.gatt.disconnect();
+  onDisconnected();
+}
+
+function onDisconnected() {
+  device = null; server = null; forceChar = null; ctrlChar = null;
+  $("btnConnect").disabled = false;
+  $("btnDisconnect").disabled = true;
+  setStatus("Desconectado", false);
+  log("Desconectado");
+}
+
+function resetClient() {
+  samples = []; lastSeq = null; lostPackets = 0;
+  rfdMax = 0; tutAcc = 0; pullActive = false; pullStart = null; pullRfd = 0;
+  pullLastKg = null; pullLastT = null;
+  $("cur").textContent = "0.0 kg"; $("peak").textContent = "0.0 kg";
+  $("rfd").textContent = "0.0 kg/s"; $("tut").textContent = "0.0 s";
+}
+
+// ---------- Parsing del frame batched ----------
+function onForce(event) {
+  const dv = event.target.value;
+  if (dv.byteLength < 3) return;
+  const seq = dv.getUint16(0, true);
+  const count = dv.getUint8(2);
+  if (lastSeq !== null) {
+    const expected = (lastSeq + 1) & 0xFFFF;
+    if (seq !== expected) {
+      const lost = (seq - expected) & 0xFFFF;
+      lostPackets += lost;
+      log(`Paquetes perdidos: +${lost} (seq ${expected}->${seq})`);
+    }
+  }
+  lastSeq = seq;
+
+  for (let i = 0; i < count; i++) {
+    const o = 3 + i * 8;
+    const ts = dv.getUint32(o, true);
+    const kg = dv.getFloat32(o + 4, true);
+    feedSample(ts, kg);
+  }
+}
+
+function feedSample(tsMs, kg) {
+  const first = samples.length ? samples[0].t : 0;
+  const t = samples.length ? (tsMs - first) : 0;
+  // El timestamp del dispositivo es monotónico; ajusta la base si reinicia.
+  if (samples.length && tsMs < samples[samples.length - 1].tsRaw) {
+    const shift = first + 1; // reinicio de contador: descarta base
+    samples = [];
+    samples.push({ t: 0, kg, tsRaw: tsMs });
+    return;
+  }
+  samples.push({ t, kg, tsRaw: tsMs });
+
+  // Mantiene la ventana deslizante.
+  if (samples.length && samples[samples.length - 1].t > WINDOW_MS) {
+    const cutoff = samples[samples.length - 1].t - WINDOW_MS;
+    while (samples.length && samples[0].t < cutoff) samples.shift();
+  }
+
+  // Métricas del cliente (mismas reglas que el firmware).
+  if (kg > PULL_THR) {
+    if (!pullActive) {
+      pullActive = true; pullStart = t; pullRfd = 0;
+      pullLastKg = kg; pullLastT = t;
+    } else {
+      const dt = (t - pullLastT) / 1000;
+      if (t - pullStart <= 200 && dt > 0) {
+        const slope = (kg - pullLastKg) / dt;
+        if (slope > pullRfd) pullRfd = slope;
+      }
+      tutAcc = (t - pullStart) / 1000;
+      pullLastKg = kg; pullLastT = t;
+    }
+  } else if (pullActive && kg < 1.0) {
+    pullActive = false; pullStart = null; tutAcc = 0; pullRfd = 0;
+  }
+  if (pullRfd > rfdMax) rfdMax = pullRfd;
+
+  let peak = 0;
+  for (const s of samples) if (s.kg > peak) peak = s.kg;
+
+  $("cur").textContent  = kg.toFixed(1) + " kg";
+  $("peak").textContent = peak.toFixed(1) + " kg";
+  $("rfd").textContent  = (pullActive ? pullRfd : rfdMax).toFixed(0) + " kg/s";
+  $("tut").textContent  = tutAcc.toFixed(1) + " s";
+}
+
+// ---------- Comandos de control ----------
+function onCtrl(event) {
+  const dv = event.target.value;
+  const txt = new TextDecoder().decode(dv);
+  log("→ " + txt.trim());
+}
+
+function sendCommand(cmd) {
+  if (!ctrlChar) { log("No conectado"); return; }
+  ctrlChar.writeValueWithResponse(new TextEncoder().encode(cmd + "\n"))
+    .then(() => log("← " + cmd))
+    .catch(e => log("ERROR: " + e.message));
+}
+
+document.querySelectorAll("[data-cmd]").forEach(b => {
+  b.addEventListener("click", () => {
+    const cmd = b.dataset.cmd;
+    if (cmd === "SIM_AUTO") {
+      const on = !b.dataset.auto || b.dataset.auto === "0";
+      b.dataset.auto = on ? "1" : "0";
+      b.textContent = "SIM_AUTO: " + (on ? "on" : "off");
+      sendCommand("SIM_AUTO " + (on ? 1 : 0));
+      return;
+    }
+    sendCommand(cmd);
+  });
+});
+
+$("btnConnect").addEventListener("click", connect);
+$("btnDisconnect").addEventListener("click", disconnect);
+
+// ---------- Gráfica ----------
+const canvas = $("chart");
+const ctx2 = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+
+function draw() {
+  ctx2.fillStyle = "#000"; ctx2.fillRect(0, 0, W, H);
+
+  const gridY = 5; // kg por línea
+  const maxY = 60;
+  const x0 = 40, yBottom = H - 20;
+
+  // Ejes
+  ctx2.strokeStyle = "#333";
+  ctx2.beginPath();
+  ctx2.moveTo(x0, 10); ctx2.lineTo(x0, yBottom); ctx2.lineTo(W - 8, yBottom);
+  ctx2.stroke();
+
+  // Grid horizontal + etiquetas
+  ctx2.font = "11px monospace"; ctx2.fillStyle = "#888"; ctx2.textAlign = "right";
+  for (let kg = 0; kg <= maxY; kg += gridY) {
+    const y = yBottom - (kg / maxY) * (yBottom - 10);
+    ctx2.strokeStyle = "#222";
+    ctx2.beginPath(); ctx2.moveTo(x0, y); ctx2.lineTo(W - 8, y); ctx2.stroke();
+    ctx2.fillText(kg + " kg", x0 - 6, y + 4);
+  }
+
+  // Datos
+  if (samples.length > 1) {
+    const tLast = samples[samples.length - 1].t;
+    const xScale = (W - x0 - 8) / WINDOW_MS;
+    const yScale = (yBottom - 10) / maxY;
+
+    ctx2.strokeStyle = "#4caf50"; ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    let started = false;
+    for (const s of samples) {
+      const x = x0 + (s.t - (tLast - WINDOW_MS)) * xScale;
+      const y = yBottom - s.kg * yScale;
+      if (s.t < tLast - WINDOW_MS) continue;
+      if (!started) { ctx2.moveTo(x, y); started = true; }
+      else ctx2.lineTo(x, y);
+    }
+    ctx2.stroke();
+    ctx2.lineWidth = 1;
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

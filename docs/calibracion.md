@@ -37,6 +37,6 @@ Guardar `adc_zero` y `factor` en NVS. Claves:
 | `adc_zero` | float | Valor ADC sin carga |
 | `adc_scale` | float | Factor de escala (raw por kg) |
 
-Definidas en `firmware/include/pins.h` (`NVS_NAMESPACE`, `NVS_KEY_ZERO`, `NVS_KEY_SCALE`).
+Definidas en `firmware/include/config.h` (`NVS_NAMESPACE`, `NVS_KEY_ZERO`, `NVS_KEY_SCALE`).
 
 > Se recomienda recalibrar periódicamente, ya que la célula y el sistema pueden sufrir deriva con la temperatura y el uso.
