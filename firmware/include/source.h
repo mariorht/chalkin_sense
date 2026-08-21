@@ -18,4 +18,5 @@ public:
 
   // Periodo nominal entre muestras, en microsegundos.
   virtual uint32_t samplePeriodUs() const = 0;
+  virtual void restart() {} // para ADS1220: relanza START (no hace nada en sim)
 };

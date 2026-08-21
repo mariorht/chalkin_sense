@@ -191,6 +191,12 @@ void BLEApp::onControlWrite(const std::string &cmd) {
   } else if (c == "GETCAL") {
     snprintf(resp, sizeof(resp), "zero=%.1f scale=%.1f",
              ctx_->cal->zero(), ctx_->cal->scale());
+  } else if (c == "RAW") {
+    int32_t raw = ctx_->lastRaw ? *ctx_->lastRaw : 0;
+    uint32_t n = ctx_->sampleCount ? *ctx_->sampleCount : 0;
+    float kg = ctx_->cal->toKg(raw);
+    snprintf(resp, sizeof(resp), "raw=%ld kg=%.2f muestras=%lu",
+             (long)raw, kg, (unsigned long)n);
   } else if (c == "STATS") {
     const Metrics &m = ctx_->metrics->get();
     snprintf(resp, sizeof(resp),

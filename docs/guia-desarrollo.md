@@ -23,8 +23,8 @@ El firmware tiene **dos entornos** en `firmware/platformio.ini`:
 
 | Entorno | Cuándo usarlo | Fuente de datos |
 | :--- | :--- | :--- |
-| `esp32-c3-sim` (por defecto) | Desarrollo sin electrónica | `SimSource` (señal sintética) |
-| `esp32-c3` | Hardware real | `Ads1220Source` (ADS1220 vía SPI) |
+| `esp32-c3` (por defecto) | Hardware real | `Ads1220Source` (ADS1220 vía SPI) |
+| `esp32-c3-sim` | Desarrollo sin electrónica | `SimSource` (señal sintética) |
 
 La única diferencia es un flag de compilación (`CHALKIN_SIM`); **todo lo demás
 (BLE, calibración, métricas, streaming) es idéntico**, así que puedes desarrollar

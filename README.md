@@ -73,15 +73,15 @@ chalkin_sense/
 
 ```bash
 cd firmware
-pio run                    # Compilar (entorno simulación por defecto)
-pio run -e esp32-c3        # Compilar para hardware real (ADS1220)
+pio run                    # Compilar (entorno real por defecto)
+pio run -e esp32-c3-sim    # Compilar entorno simulación
 pio run -t upload          # Flashear el ESP32-C3
 pio device monitor         # Monitor serie (115200 baud)
 ```
 
-- Dos entornos: `esp32-c3-sim` (fuente sintética, desarrollo sin sensores) y
-  `esp32-c3` (ADS1220 real). Solo cambia la fuente de datos; BLE, calibración
-  y métricas son idénticos.
+- Dos entornos: `esp32-c3` (ADS1220 real, por defecto) y `esp32-c3-sim`
+  (fuente sintética, desarrollo sin sensores). Solo cambia la fuente de datos;
+  BLE, calibración y métricas son idénticos.
 - Cliente de prueba: Web Bluetooth en `app/index.html`
   (`cd app && python3 -m http.server 8080`).
 - Probarlo desde el móvil (misma WiFi): [guia-desarrollo.md](docs/guia-desarrollo.md) § 4.

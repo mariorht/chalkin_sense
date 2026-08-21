@@ -22,9 +22,10 @@
 #define SAMPLE_RATE_HZ 330
 #endif
 
-// Registro de datos del ADS1220 (bits DR[2:0] del CONFIG1).
-#define ADS1220_SPS_175 0x14U
-#define ADS1220_SPS_330 0x1CU
+// Registro de datos del ADS1220 (bits DR[2:0] del CONFIG1):
+// 175 SPS = 011<<4 = 0x30, 330 SPS = 100<<4 = 0x40 (modo continuo CM=00).
+#define ADS1220_SPS_175 0x30U
+#define ADS1220_SPS_330 0x40U
 #define SAMPLES_PER_SECOND ADS1220_SPS_330
 
 // --- Streaming BLE ---

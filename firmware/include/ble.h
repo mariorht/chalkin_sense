@@ -20,6 +20,7 @@ struct AppCtx {
   ISampleSource *source = nullptr;
   SimSource *sim = nullptr;               // solo disponible en modo simulación
   volatile int32_t *lastRaw = nullptr;    // último valor crudo leído
+  volatile uint32_t *sampleCount = nullptr; // nº total de muestras leídas
 };
 
 // RingBuffer interno del streaming BLE.
