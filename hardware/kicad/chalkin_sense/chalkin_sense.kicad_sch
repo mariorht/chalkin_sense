@@ -4673,7 +4673,7 @@
 		)
 		(uuid "5cf4d47f-fdb2-409a-8425-7856843ae03f")
 	)
-	(label "+5V"
+	(label "GND"
 		(at 205.74 68.58 0)
 		(effects
 			(font
