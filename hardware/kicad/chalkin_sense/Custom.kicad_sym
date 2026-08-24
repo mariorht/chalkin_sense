@@ -3,8 +3,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
+		
 		(property "Reference" "U"
 			(at -25.4 26.67 0)
 			(show_name no)
@@ -711,4 +710,90 @@
 			)
 		)
 )
+  (symbol "USB_C_16P_QTWT"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "J"
+      (at -2.54 15.24 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Value" "TYPE-C 16P QTWT"
+      (at 8.89 15.24 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Footprint" "Connector_QTWT:USB-TYPE-C-SMD_TYPE-C-16P-QTWT"
+      (at 0 0 0)
+      (effects (font (size 1.27 1.27)) (hide yes))
+    )
+    (property "Datasheet" "https://www.lcsc.com/datasheet/C5187472.pdf"
+      (at 0 0 0)
+      (effects (font (size 1.27 1.27)) (hide yes))
+    )
+    (symbol "USB_C_16P_QTWT_0_1"
+      (rectangle
+        (start -3.81 -12.7) (end 8.89 12.7)
+        (stroke (width 0.254) (type default))
+        (fill (type background))
+      )
+    )
+    (symbol "USB_C_16P_QTWT_1_1"
+      (pin power_in line (at -6.35 -11.43 0) (length 2.54) (name "VBUS" (effects (font (size 1.27 1.27)))) (number "A4B9" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -6.35 -8.89 0) (length 2.54) (name "SBU2" (effects (font (size 1.27 1.27)))) (number "B8" (effects (font (size 1.27 1.27)))))
+      (pin power_in line (at -6.35 -13.97 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "A1B12" (effects (font (size 1.27 1.27)))))
+      (pin power_in line (at -6.35 13.97 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "B1A12" (effects (font (size 1.27 1.27)))))
+      (pin power_in line (at -6.35 11.43 0) (length 2.54) (name "VBUS" (effects (font (size 1.27 1.27)))) (number "B4A9" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -6.35 8.89 0) (length 2.54) (name "CC2" (effects (font (size 1.27 1.27)))) (number "B5" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -6.35 6.35 0) (length 2.54) (name "SBU1" (effects (font (size 1.27 1.27)))) (number "A8" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -6.35 3.81 0) (length 2.54) (name "DP2" (effects (font (size 1.27 1.27)))) (number "B6" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -6.35 1.27 0) (length 2.54) (name "DN1" (effects (font (size 1.27 1.27)))) (number "A7" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -6.35 -1.27 0) (length 2.54) (name "DP1" (effects (font (size 1.27 1.27)))) (number "A6" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -6.35 -3.81 0) (length 2.54) (name "DN2" (effects (font (size 1.27 1.27)))) (number "B7" (effects (font (size 1.27 1.27)))))
+      (pin bidirectional line (at -6.35 -6.35 0) (length 2.54) (name "CC1" (effects (font (size 1.27 1.27)))) (number "A5" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 11.43 -1.27 180) (length 2.54) (name "EH" (effects (font (size 1.27 1.27)))) (number "0" (effects (font (size 1.27 1.27)))))
+    )
+  )
+  
+  (symbol "SW_SLIDE_MSK12C02"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "SW"
+      (at -2.54 10.16 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Value" "MSK12C02"
+      (at 6.35 10.16 0)
+      (effects (font (size 1.27 1.27)))
+    )
+    (property "Footprint" "Switches:SW-TH_MSK12C02"
+      (at 0 0 0)
+      (effects (font (size 1.27 1.27)) (hide yes))
+    )
+    (property "Datasheet" "https://lcsc.com/product-detail/C431540.html"
+      (at 0 0 0)
+      (effects (font (size 1.27 1.27)) (hide yes))
+    )
+    (symbol "SW_SLIDE_MSK12C02_0_1"
+      (rectangle
+        (start -2.54 -3.81) (end 5.08 3.81)
+        (stroke (width 0.254) (type default))
+        (fill (type background))
+      )
+    )
+    (symbol "SW_SLIDE_MSK12C02_1_1"
+      (pin passive line (at -5.08 2.54 0) (length 2.54)
+        (name "1" (effects (font (size 1.27 1.27))))
+        (number "1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -5.08 0 0) (length 2.54)
+        (name "2" (effects (font (size 1.27 1.27))))
+        (number "2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at -5.08 -2.54 0) (length 2.54)
+        (name "3" (effects (font (size 1.27 1.27))))
+        (number "3" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 7.62 0 180) (length 2.54)
+        (name "4" (effects (font (size 1.27 1.27))))
+        (number "4" (effects (font (size 1.27 1.27)))))
+    )
+  )
 )

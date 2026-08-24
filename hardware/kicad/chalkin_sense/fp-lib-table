@@ -1,3 +1,5 @@
 (fp_lib_table
   (lib (name "LoadCell")(type "KiCad")(uri "${KIPRJMOD}/LoadCell.pretty")(options "")(descr "Custom load cell footprints"))
+  (lib (name "Connector_QTWT")(type "KiCad")(uri "${KIPRJMOD}/Connector_QTWT.pretty")(options "")(descr "USB-C 16P SMD (SHOU HAN C5187472)"))
+  (lib (name "Switches")(type "KiCad")(uri "${KIPRJMOD}/Switches.pretty")(options "")(descr "Switches (MSK12C02)"))
 )
