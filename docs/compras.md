@@ -1,49 +1,76 @@
-# Registro de compras y BOM
+# BOM y guía de compra
 
-Registro de componentes comprados para el Chalkin Sense y lista de pendientes para la rev 0.3.
+## Electrónica — LCSC
 
-## Pedido LCSC (WM2608020176)
+### Circuitos integrados
 
-| LCSC | MPN | Fabricante | Package | Descripción | Cant |
-| :--- | :--- | :--- | :--- | :--- | ---: |
-| C28323 | CL21B105KBFNNNE | Samsung Electro-Mechanics | 0805 | Condensador cerámico 1uF ±10% 50V X7R | 20 |
-| C15195 | CL05B103KB5NNNC | Samsung Electro-Mechanics | 0402 | Condensador cerámico 10nF ±10% 50V X7R | 100 |
-| C1525 | CL05B104KO5NNNC | Samsung Electro-Mechanics | 0402 | Condensador cerámico 100nF ±10% 16V X7R | 100 |
-| C440198 | GRM21BR61H106KE43L | muRata | 0805 | Condensador cerámico 10uF ±10% 50V X5R | 5 |
-| C84256 | NCD0805R1 | NationStar | 0805 | LED rojo 630nm | 50 |
-| C84259 | NCD0805B2 | NationStar | 0805 | LED azul 465nm | 20 |
-| C27834 | 0805W8F5101T5E | UNI-ROYAL | 0805 | Resistencia 5.1kΩ ±1% | 100 |
-| C17513 | 0805W8F1001T5E | UNI-ROYAL | 0805 | Resistencia 1kΩ ±1% | 100 |
-| C17604 | 0805W8F2001T5E | UNI-ROYAL | 0805 | Resistencia 2kΩ ±1% | 100 |
-| C17414 | 0805W8F1002T5E | UNI-ROYAL | 0805 | Resistencia 10kΩ ±1% | 100 |
-| C48263 | ADS1220IPWR | TI | TSSOP-16 | ADC SPI 24 bits | 3 |
-| C23380830 | AP2112K-3.3TRG1 | TECH PUBLIC | SOT-23-5 | LDO 3.3V | 5 |
-| C51940125 | XY-B2B-PH-K-S | XYECONN | THT P=2mm | Header macho 1x2P (JST PH compatible) | 50 |
-| C3037697 | DG301-5.0-04P | DEGSON | THT P=5mm | Borna de cable 1x4P | 5 |
-| C725790 | TP4056 | UMW | ESOP-8 | Cargador Li-ion 1A | 5 |
-| C5187472 | TYPE-C 16P QTWT | SHOU HAN | SMD | Conector USB-C 16 posiciones | 5 |
-
-## Pedidos AliExpress (ago 2026)
-
-| Tienda | Artículo | Ref. pedido | Cant | Total |
+| LCSC | MPN | Package | Función | Cant |
 | :--- | :--- | :--- | :--- | ---: |
-| stemedu | Célula de carga tipo S YZC-516C **300KG** | 3075167858945088 | 1 | 32,83 € |
-| CHANZON | Headers hembra 2.54mm dorados, 15 pines | 3075167858965088 | 10 uds | 7,50 € |
-| Flybee | Batería LiPo 1S 3.7V 1000mAh con conector JST | 3075167858985088 | 2 uds | 8,45 € |
-| Shop1104077326 | ESP32-C3-DevKitM-1 soldado | 3075167859005088 | 2 uds | ~16 € |
+| C48263 | ADS1220IPWR | TSSOP-16 | ADC SPI 24 bits | 1 |
+| C23380830 | AP2112K-3.3TRG1 | SOT-23-5 | LDO 3.3V | 1 |
+| C725790 | TP4056 | ESOP-8 | Cargador Li-ion 1A | 1 |
+| C15127 | AO3401A | SOT-23 | MOSFET canal-P (power path) | 1 |
 
-## Pendientes de comprar para la rev 0.3 (load sharing)
+### Conector USB-C
 
-| LCSC | MPN | Package | Función | Cant | Precio aprox |
-| :--- | :--- | :--- | :--- | ---: | ---: |
-| **C15127** | AO3401A | SOT-23 | MOSFET canal-P (power path) | 3 | ~0,10 €/ud |
-| **C8598** | 1N5819W | SOD-123 | Diodo Schottky 40V 1A (USB→sistema) | 5 | ~0,03 €/ud |
-| — | Resistencia 100k 0805 *(opcional)* | 0805 | Pull-down puerta MOSFET | 10 | ~0,01 €/ud |
+| LCSC | MPN | Package | Cant |
+| :--- | :--- | :--- | ---: |
+| C5187472 | TYPE-C 16P QTWT (SHOU HAN) | SMD | 1 |
 
-> La resistencia de puerta puede sustituirse por una de 10kΩ ya en stock (C17414).
+### Interruptor encendido
 
-## Cambios de diseño que incorporan (rev 0.3)
+| LCSC | MPN | Package | Cant |
+| :--- | :--- | :--- | ---: |
+| C431540 | MSK12C02 (SHOU HAN) | SMD 8×2.8mm | 1 |
 
-1. **Power path**: con USB presente, el sistema se alimenta por el diodo desde 5V y el MOSFET desconecta la batería → permite funcionar **sin batería montada** y carga limpia.
-2. **Interruptor MSK12C02 (C431540)** entre nodo SYS y el LDO: apagado real del sistema manteniendo la carga.
-3. Nuevas redes: `/VBAT` (batería+cargador+MOSFET.S) → `/VSYS` (MOSFET.D + diodo.K + SW1) → `/VBAT_SW` (SW2 + LDO).
+### Diodo
+
+| LCSC | MPN | Package | Cant |
+| :--- | :--- | :--- | ---: |
+| C8598 | B5819W SL | SOD-123 | 1 |
+
+### Pasivos
+
+| LCSC | Valor | Package | Cant usada | Cant recomendada |
+| :--- | :--- | :--- | ---: | ---: |
+| C28323 | 1uF | 0805 | 1 | 10 |
+| C1525 | 100nF | 0402 | 2 | 20 |
+| C15195 | 10nF | 0402 | 2 | 20 |
+| C440198 | 10uF | 0805 | 2 | 5 |
+| C27834 | 5.1kΩ | 0805 | 2 | 10 |
+| C17513 | 1kΩ | 0805 | 4 | 10 |
+| C17604 | 2kΩ | 0805 | 1 | 10 |
+| C17414 | 10kΩ | 0805 | 2 | 10 |
+
+### LEDs
+
+| LCSC | Color | Package | Cant |
+| :--- | :--- | :--- | ---: |
+| C84256 | Rojo 630nm | 0805 | 1 |
+| C84259 | Azul 465nm | 0805 | 1 |
+
+### Conectores THT
+
+| LCSC | Componente | Cant |
+| :--- | :--- | ---: |
+| C51940125 | Header macho 1x2P P=2mm (batería JST PH) | 1 |
+| C3037697 | Borna de cable 1x4P P=5mm (célula de carga) | 1 |
+
+## Mecánica — AliExpress / cualquier marketplace
+
+| Artículo | Notas |
+| :--- | :--- |
+| Célula de carga tipo S **YZC-516C 300KG** | Con cable de 4 hilos (rojo/negro/verde/blanco) |
+| ESP32-C3-DevKitM-1 | Soldado, para insertar en headers de la placa |
+| Batería LiPo 1S 3.7V 500-1000mAh con conector JST-PH 2.0mm | Verificar polaridad del conector |
+| Headers hembra 2.54mm (2×15 pines) | Para zócalo del devkit |
+
+## Renders de la PCB rev 0.3
+
+| Vista | Imagen |
+| :--- | :--- |
+| Superior | ![Top](../imgs/pcb/pcb_top.png) |
+| Inferior | ![Bottom](../imgs/pcb/pcb_bottom.png) |
+| Isométrica | ![Iso](../imgs/pcb/pcb_iso.png) |
+
+Modelo STEP 3D: `hardware/kicad/chalkin_sense/output/3d/pcb.step`
