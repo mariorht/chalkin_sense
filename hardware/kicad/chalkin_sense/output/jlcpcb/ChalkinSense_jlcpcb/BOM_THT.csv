@@ -1,5 +1,0 @@
-Comment,Designator,Footprint,Quantity,Proveedor
-USB_C_Receptacle,J1,USB_C_Receptacle_HRO_TYPE-C-31-M-12,1,Manual (soldar a mano)
-Battery JST-PH,J2,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,1,Manual (soldar a mano)
-S-Beam 200kg,X1,TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal,1,Manual (soldar a mano)
-ESP32-C3-DevKitM-1,U4,ESP32-C3-DevKitM-1,1,Manual (insertar en zocalo)
