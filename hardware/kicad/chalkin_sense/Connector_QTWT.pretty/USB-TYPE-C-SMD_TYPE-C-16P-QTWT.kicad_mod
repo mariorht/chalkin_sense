@@ -51,8 +51,8 @@
 	(fp_line (start 4.47 -2.29) (end 4.47 5.06) (layer F.CrtYd) (width 0.05))
 	(fp_line (start 4.47 5.06) (end -4.47 5.06) (layer F.CrtYd) (width 0.05))
 	(fp_line (start -4.47 5.06) (end -4.47 -2.29) (layer F.CrtYd) (width 0.05))
-	(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/USB-TYPE-C-SMD_TYPE-C-16P-QTWT.wrl"
-		(offset (xyz 0.000 0.000 0.000))
+	(model "${KIPRJMOD}/Connector_QTWT.3dshapes/USB-TYPE-C-SMD_TYPE-C-16P-QTWT.step"
+		(offset (xyz 0.000 0.000 1.630))
 		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))
 	)

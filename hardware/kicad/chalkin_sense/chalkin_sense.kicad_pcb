@@ -1272,7 +1272,7 @@
 			(uuid "a9821bb2-3b2e-45a3-a678-97c57fb4b96e")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/Switches.3dshapes/SW-SMD_3P-L6.6-W2.7-LS7.8-P1.50.wrl"
+		(model "${KIPRJMOD}/Switches.3dshapes/SW-SMD_3P-L6.6-W2.7-LS7.8-P1.50.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4582,9 +4582,9 @@
 			(uuid "39688a94-bea6-434f-8b1d-9ed1f4e1f3c5")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/USB-TYPE-C-SMD_TYPE-C-16P-QTWT.wrl"
+		(model "${KIPRJMOD}/Connector_QTWT.3dshapes/USB-TYPE-C-SMD_TYPE-C-16P-QTWT.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 1.63)
 			)
 			(scale
 				(xyz 1 1 1)
