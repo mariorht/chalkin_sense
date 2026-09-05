@@ -7,7 +7,7 @@
 	(title_block
 		(title "Chalkin Sense - Dinamometro BLE de traccion para escalada")
 		(date "2026-08-01")
-		(rev "0.3")
+		(rev "0.4")
 		(company "Chalkin Sense (open source)")
 	)
 	(lib_symbols
@@ -1254,7 +1254,7 @@
 				(pin bidirectional line
 					(at 27.94 15.24 180)
 					(length 2.54)
-					(name "GPIO18/USB_D+"
+					(name "GPIO18/USB_D-"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1272,7 +1272,7 @@
 				(pin bidirectional line
 					(at 27.94 12.7 180)
 					(length 2.54)
-					(name "GPIO19/USB_D-"
+					(name "GPIO19/USB_D+"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4808,7 +4808,7 @@
 		)
 		(uuid "03569591-83ed-43e2-a26b-350af6f350bf")
 	)
-	(label "USB_D-"
+	(label "USB_D+"
 		(at 382.27 198.12 0)
 		(effects
 			(font
@@ -5012,7 +5012,7 @@
 		)
 		(uuid "2d47c5a3-7000-43d5-a5b1-d9e0e813933e")
 	)
-	(label "USB_D+"
+	(label "USB_D-"
 		(at 382.27 195.58 0)
 		(effects
 			(font

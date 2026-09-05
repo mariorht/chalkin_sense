@@ -6,6 +6,8 @@
 #include <Arduino.h>
 #include <SPI.h>
 
+#include "log.h"
+
 #include "config.h"
 
 // Opcodes y registros (ver hoja de datos ADS1220).
@@ -47,9 +49,9 @@ uint32_t Ads1220Source::samplePeriodUs() const {
 void Ads1220Source::restart() { sendCommand(ADS1220_CMD_START); }
 
 void Ads1220Source::debugInfo() {
-  Serial.printf("ADS1220 regs: CFG0=%02X CFG1=%02X CFG2=%02X CFG3=%02X\n",
+  Log.printf("ADS1220 regs: CFG0=%02X CFG1=%02X CFG2=%02X CFG3=%02X\n",
                 readRegister(0), readRegister(1), readRegister(2), readRegister(3));
-  Serial.printf("  esperados:     CFG0=%02X CFG1=%02X CFG2=%02X CFG3=%02X\n",
+  Log.printf("  esperados:     CFG0=%02X CFG1=%02X CFG2=%02X CFG3=%02X\n",
                 ADS1220_CFG0, ADS1220_CFG1, ADS1220_CFG2, ADS1220_CFG3);
 }
 

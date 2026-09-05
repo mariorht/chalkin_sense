@@ -11,6 +11,8 @@
 #include <cstring>
 #include <string>
 
+#include "log.h"
+
 #include "calibration.h"
 #include "config.h"
 #include "signal.h"
@@ -84,7 +86,7 @@ void BLEApp::begin(AppCtx *ctx) {
   adv->addServiceUUID(SERVICE_UUID);
   adv->start();
 
-  Serial.printf("BLE listo: %s (%s)\n", BLE_DEVICE_NAME, SERVICE_UUID);
+  Log.printf("BLE listo: %s (%s)\n", BLE_DEVICE_NAME, SERVICE_UUID);
 }
 
 void BLEApp::pushSample(float kg, uint32_t tsMs) {
@@ -98,7 +100,7 @@ void BLEApp::onConnect() {
   seq_ = 0;
   drops_ = 0;
   if (ctx_->metrics) ctx_->metrics->reset();
-  Serial.printf("BLE: conectado (MTU=%u)\n", NimBLEDevice::getMTU());
+  Log.printf("BLE: conectado (MTU=%u)\n", NimBLEDevice::getMTU());
 }
 
 void BLEApp::onDisconnect() {
@@ -106,12 +108,12 @@ void BLEApp::onDisconnect() {
   subscribed_ = false;
   ring_.clear();
   pendingCount_ = 0;
-  Serial.println("BLE: desconectado");
+  Log.println("BLE: desconectado");
 }
 
 void BLEApp::onSubscribe(uint16_t subValue) {
   subscribed_ = (subValue != 0);
-  Serial.printf("BLE: subscription=%s\n", subscribed_ ? "ON" : "OFF");
+  Log.printf("BLE: subscription=%s\n", subscribed_ ? "ON" : "OFF");
   if (!subscribed_) {
     pendingCount_ = 0;
     ring_.clear();

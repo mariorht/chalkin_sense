@@ -8,9 +8,12 @@
 #include "ble.h"
 #include "calibration.h"
 #include "config.h"
+#include "log.h"
 #include "ringbuffer.h"
 #include "signal.h"
 #include "sim_source.h"
+
+DualPrint Log;
 
 // --- Estado global de la aplicación ---
 Calibration g_cal;
@@ -52,18 +55,18 @@ void samplerTask(void *arg) {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Log.begin(115200);
   delay(100);
-  Serial.println();
-  Serial.printf("Chalkin Sense v%s\n", CHALKIN_SENSE_VERSION);
+  Log.println();
+  Log.printf("Chalkin Sense v%s\n", CHALKIN_SENSE_VERSION);
 #ifdef CHALKIN_SIM
-  Serial.println("Modo SIMULACION (fuente sintetica)");
+  Log.println("Modo SIMULACION (fuente sintetica)");
 #else
-  Serial.println("Modo REAL (ADS1220)");
+  Log.println("Modo REAL (ADS1220)");
 #endif
 
   g_cal.begin();
-  Serial.printf("Calibracion: zero=%.1f scale=%.1f\n", g_cal.zero(), g_cal.scale());
+  Log.printf("Calibracion: zero=%.1f scale=%.1f\n", g_cal.zero(), g_cal.scale());
 
   g_ctx.cal = &g_cal;
   g_ctx.metrics = &g_metrics;
@@ -81,7 +84,7 @@ void setup() {
   g_ble.begin(&g_ctx);
 
   xTaskCreate(samplerTask, "sampler", 4096, nullptr, 2, nullptr);
-  Serial.println("Listo.");
+  Log.println("Listo.");
 }
 
 void loop() {
@@ -92,11 +95,11 @@ void loop() {
   static uint32_t lastSampleCount = 0;
   if (millis() - lastPrint >= 1000) {
     lastPrint = millis();
-    Serial.printf("raw=%ld kg=%.2f muestras=%lu drdy=%lu\n",
+    Log.printf("raw=%ld kg=%.2f muestras=%lu drdy=%lu\n",
                   (long)g_lastRaw, g_cal.toKg(g_lastRaw),
                   (unsigned long)g_sampleCount, (unsigned long)g_drdySeen);
     if (g_sampleCount == lastSampleCount && g_sampleCount != 0) {
-      Serial.println("ADS1220 watchdog: sin datos, reenviando START");
+      Log.println("ADS1220 watchdog: sin datos, reenviando START");
       g_source.restart();
     }
     lastSampleCount = g_sampleCount;

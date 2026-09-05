@@ -392,7 +392,7 @@
 			(pin bidirectional line
 				(at 27.94 12.7 180)
 				(length 2.54)
-				(name "GPIO19/USB_D-"
+				(name "GPIO19/USB_D+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -410,7 +410,7 @@
 			(pin bidirectional line
 				(at 27.94 15.24 180)
 				(length 2.54)
-				(name "GPIO18/USB_D+"
+				(name "GPIO18/USB_D-"
 					(effects
 						(font
 							(size 1.27 1.27)

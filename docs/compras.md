@@ -44,10 +44,12 @@
 
 ### LEDs
 
-| LCSC | Color | Package | Cant |
-| :--- | :--- | :--- | ---: |
-| C84256 | Rojo 630nm | 0805 | 1 |
-| C84259 | Azul 465nm | 0805 | 1 |
+| LCSC | Color | Package | Posición | Función | Cant |
+| :--- | :--- | :--- | :--- | :--- | ---: |
+| C84259 | Azul 465nm | 0805 | D1 | **Cargando** (CHRG del TP4056, activo en bajo) | 1 |
+| C84256 | Rojo 630nm | 0805 | D2 | Carga completa (STDBY del TP4056, activo en bajo) | 1 |
+
+> **Nota de montaje (rev 0.3):** en lugar del rojo habitual, se montó el LED azul en D1. Por tanto, **azul encendido = cargando** y **rojo encendido = carga completa**. Si se monta según BOM original (rojo en D1), los colores se invierten.
 
 ### Conectores THT
 
