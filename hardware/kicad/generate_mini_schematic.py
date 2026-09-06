@@ -971,5 +971,9 @@ sch.text("POWER", 20, 266, 2.5)
 
 out = sch.render()
 out_path = "/home/mario/proyectos/chalkin_sense/hardware/kicad/chalkin_sense_mini/chalkin_sense_mini.kicad_sch"
-open(out_path, "w").write(out)
-print(f"written {out_path}: {len(out)} bytes, {len(sch.instances)} instances, {len(sch.wires)} wires, {len(sch.labels)} labels")
+import os as _os
+if _os.environ.get("MINI_SCH_WRITE") == "1":
+    open(out_path, "w").write(out)
+    print(f"written {out_path}: {len(out)} bytes, {len(sch.instances)} instances, {len(sch.wires)} wires, {len(sch.labels)} labels")
+else:
+    print(f"dry run: {len(sch.instances)} instances (set MINI_SCH_WRITE=1 to write)")

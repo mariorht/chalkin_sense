@@ -4648,7 +4648,7 @@
 	)
 	(wire
 		(pts
-			(xy 41.91 105.41) (xy 41.91 107.95)
+			(xy 48.26 106.68) (xy 48.26 110.49)
 		)
 		(stroke
 			(width 0)
@@ -4695,6 +4695,16 @@
 			(type solid)
 		)
 		(uuid "063de01f-1e87-4ebf-9fce-fc797095d088")
+	)
+	(wire
+		(pts
+			(xy 226.06 93.98) (xy 220.98 93.98)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "06c0dc74-ad29-490d-8aec-3889e85dca97")
 	)
 	(wire
 		(pts
@@ -4828,6 +4838,16 @@
 	)
 	(wire
 		(pts
+			(xy 233.68 88.9) (xy 233.68 86.36)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "250276e8-55f4-4b4b-b3d9-3c6f8348e440")
+	)
+	(wire
+		(pts
 			(xy 115.57 167.64) (xy 113.03 167.64)
 		)
 		(stroke
@@ -4858,7 +4878,7 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 58.42) (xy 73.66 58.42)
+			(xy 48.26 58.42) (xy 76.2 58.42)
 		)
 		(stroke
 			(width 0)
@@ -4888,16 +4908,6 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 58.42) (xy 73.66 59.69)
-		)
-		(stroke
-			(width 0)
-			(type solid)
-		)
-		(uuid "305671a8-9e9b-4ded-a9fe-5ea2d0e469d3")
-	)
-	(wire
-		(pts
 			(xy 252.73 167.64) (xy 255.27 167.64)
 		)
 		(stroke
@@ -4918,16 +4928,6 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 59.69) (xy 76.2 59.69)
-		)
-		(stroke
-			(width 0)
-			(type solid)
-		)
-		(uuid "32ed4792-6bb6-4d58-88c0-81b9575bb840")
-	)
-	(wire
-		(pts
 			(xy 252.73 177.8) (xy 255.27 177.8)
 		)
 		(stroke
@@ -4935,6 +4935,16 @@
 			(type solid)
 		)
 		(uuid "375e6458-d409-47da-ae03-1772bb49135c")
+	)
+	(wire
+		(pts
+			(xy 41.91 106.68) (xy 41.91 105.41)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "39a628d0-891f-4164-b7f8-6f87d469f00b")
 	)
 	(wire
 		(pts
@@ -5178,7 +5188,7 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 100.33) (xy 63.5 100.33)
+			(xy 66.04 100.33) (xy 55.88 100.33)
 		)
 		(stroke
 			(width 0)
@@ -5245,6 +5255,16 @@
 			(type solid)
 		)
 		(uuid "6eca0689-b452-4664-bbd8-1c068066a443")
+	)
+	(wire
+		(pts
+			(xy 48.26 106.68) (xy 41.91 106.68)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "70e41e9b-62e8-4028-a51c-179c53ca2725")
 	)
 	(wire
 		(pts
@@ -5648,7 +5668,7 @@
 	)
 	(wire
 		(pts
-			(xy 34.29 100.33) (xy 31.75 100.33)
+			(xy 34.29 100.33) (xy 29.21 100.33)
 		)
 		(stroke
 			(width 0)
@@ -5715,6 +5735,16 @@
 			(type solid)
 		)
 		(uuid "c73c6d41-7f54-40ae-9a3f-4d614a37df00")
+	)
+	(wire
+		(pts
+			(xy 233.68 99.06) (xy 233.68 107.95)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "c9f6636a-9d26-4e4a-bce2-2580b77b04e5")
 	)
 	(wire
 		(pts
@@ -5848,7 +5878,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 59.69) (xy 85.09 59.69)
+			(xy 83.82 58.42) (xy 85.09 58.42)
 		)
 		(stroke
 			(width 0)
@@ -6197,7 +6227,7 @@
 		(uuid "16ddd022-9b22-442b-9257-9dffd540d490")
 	)
 	(label "+5V"
-		(at 31.75 100.33 0)
+		(at 29.21 100.33 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6367,7 +6397,7 @@
 		(uuid "2cfd254e-1861-4d45-bd80-a1aceb15f2f7")
 	)
 	(label "USB_PWR"
-		(at 63.5 100.33 0)
+		(at 55.88 100.33 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6465,6 +6495,16 @@
 			(justify left bottom)
 		)
 		(uuid "3d0e4b21-5dbf-41c1-b44e-e59af0e1a692")
+	)
+	(label "VBAT"
+		(at 233.68 86.36 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3d8b1221-d920-47bd-9ae5-b46757b70061")
 	)
 	(label "GND"
 		(at 214.63 71.12 0)
@@ -6596,7 +6636,7 @@
 		)
 		(uuid "58a4db7a-e2f0-4f08-8f19-1b40e995cbbc")
 	)
-	(label "VBAT"
+	(label "VBAT_IN"
 		(at 214.63 68.58 0)
 		(effects
 			(font
@@ -6767,6 +6807,16 @@
 		(uuid "7dd52bea-03f0-4689-be38-8bb67d3ea396")
 	)
 	(label "GND"
+		(at 220.98 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7e8ecfbf-2374-4b68-9a13-a41292bff363")
+	)
+	(label "GND"
 		(at 367.03 100.33 0)
 		(effects
 			(font
@@ -6866,7 +6916,7 @@
 		)
 		(uuid "9d8f1dbf-02c9-48ce-9c21-71eda7621b0c")
 	)
-	(label "+5V"
+	(label "GND"
 		(at 177.8 69.85 0)
 		(effects
 			(font
@@ -7037,7 +7087,7 @@
 		(uuid "c18baacb-a73d-478e-a4d9-b36554042e01")
 	)
 	(label "GND"
-		(at 85.09 59.69 0)
+		(at 85.09 58.42 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7177,7 +7227,7 @@
 		(uuid "d7dc343b-8193-4226-9c0e-b63910aed141")
 	)
 	(label "USB_PWR"
-		(at 41.91 107.95 90)
+		(at 48.26 110.49 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7275,6 +7325,16 @@
 			(justify left bottom)
 		)
 		(uuid "e6977946-df7d-4aa8-b9da-2ad744cf95a6")
+	)
+	(label "VBAT_IN"
+		(at 233.68 107.95 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e6ebe3b3-3a86-4cd8-ae87-d01fa5a327d1")
 	)
 	(label "GND"
 		(at 367.03 82.55 0)
@@ -7760,7 +7820,7 @@
 		(dnp no)
 		(uuid "1407c325-3c30-4ab4-aa8c-1df005b69376")
 		(property "Reference" "R5"
-			(at 119.38 168.91 0)
+			(at 120.396 161.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7768,7 +7828,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 119.38 158.75 0)
+			(at 118.364 161.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7910,7 +7970,7 @@
 		(dnp no)
 		(uuid "154c9a12-c7ad-4a32-9887-27ca554b1958")
 		(property "Reference" "R6"
-			(at 119.38 172.72 0)
+			(at 120.65 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7918,7 +7978,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 119.38 162.56 0)
+			(at 118.364 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8113,6 +8173,84 @@
 			(project "chalkin_sense_mini"
 				(path "/0cb07d51-b799-459f-b8b5-bc2e8187c54f"
 					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:Q_PMOS_GSD")
+		(at 231.14 93.98 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3d906417-d462-42e9-bd40-8a9fb9041bee")
+		(property "Reference" "Q2"
+			(at 29.21 112.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "AO3401A"
+			(at 29.21 85.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 29.21 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 29.21 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 29.21 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C15127"
+			(at 29.21 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c9b85010-276e-4173-9273-468dad724d5a")
+		)
+		(pin "2"
+			(uuid "63eac06e-ca0c-4e14-a480-a7579aee208d")
+		)
+		(pin "3"
+			(uuid "fdaf2b6e-814a-4685-b662-37a32d98dcc2")
+		)
+		(instances
+			(project "chalkin_sense_mini"
+				(path "/0cb07d51-b799-459f-b8b5-bc2e8187c54f"
+					(reference "Q2")
 					(unit 1)
 				)
 			)
@@ -9970,7 +10108,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 80.01 59.69 90)
+		(at 80.01 58.42 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9978,7 +10116,7 @@
 		(dnp no)
 		(uuid "ccb18b60-425b-4645-a720-c13f71d6aa69")
 		(property "Reference" "R1"
-			(at 80.01 62.484 0)
+			(at 80.01 61.214 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9986,7 +10124,7 @@
 			)
 		)
 		(property "Value" "5.1k"
-			(at 80.01 55.88 0)
+			(at 80.01 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9994,7 +10132,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 80.01 59.69 0)
+			(at 80.01 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10003,7 +10141,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 80.01 59.69 0)
+			(at 80.01 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10012,7 +10150,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 80.01 59.69 0)
+			(at 80.01 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10020,7 +10158,7 @@
 			)
 		)
 		(property "LCSC" "C27834"
-			(at 80.01 59.69 0)
+			(at 80.01 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
