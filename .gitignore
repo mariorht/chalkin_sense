@@ -19,6 +19,11 @@ __pycache__/
 *.a
 *.uf2
 
+# FreeCAD (copias de seguridad y recuperación)
+*.FCBak
+*.FCStd1
+*.FCStd#*
+
 # KiCad (generados)
 *.kicad_prl
 *-backups/
