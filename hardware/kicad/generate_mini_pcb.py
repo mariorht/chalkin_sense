@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Chalkin Sense PCB (.kicad_pcb) programmatically.
+"""Generate the Chalkin Sense Mini PCB (.kicad_pcb) programmatically.
 
 Reads the netlist exported from the schematic (kicad-cli sch export netlist),
 places every footprint on a 90x60mm board, assigns nets to the pads, draws
@@ -22,46 +22,43 @@ from pathlib import Path
 import pcbnew
 
 HERE = Path(__file__).parent
-BOARD_PATH = HERE / "chalkin_sense" / "chalkin_sense.kicad_pcb"
-SCH_PATH = HERE / "chalkin_sense" / "chalkin_sense.kicad_sch"
-NETLIST_PATH = Path("/tmp/opencode/chalkin/netlist.net")
+BOARD_PATH = HERE / "chalkin_sense_mini" / "chalkin_sense_mini.kicad_pcb"
+SCH_PATH = HERE / "chalkin_sense_mini" / "chalkin_sense_mini.kicad_sch"
+NETLIST_PATH = Path("/tmp/mini_pcb_netlist.xml")
 
 # board dimensions (mm)
-BW, BH = 90.0, 60.0
+BW, BH = 52.0, 40.0
 
 KICAD_FP = Path("/usr/share/kicad/footprints")
-LOADCELL_PRETTY = HERE / "chalkin_sense" / "LoadCell.pretty"
+MINIPRETTY = HERE / "chalkin_sense_mini" / "MiniPretty.pretty"
 
 # --------------------------------------------------------------------------
-# Netlist parsing (legacy KiCad .net format)
+# Netlist parsing (KiCad XML format from kicad-cli sch export netlist)
 # --------------------------------------------------------------------------
 def parse_netlist():
     """Return (comps{ref:(value,fp)}, pinmap{(ref,pin):net}, netnodes{net:[(ref,pin)]})."""
-    data = NETLIST_PATH.read_text()
+    import xml.etree.ElementTree as ET
+
+    t = ET.parse(str(NETLIST_PATH))
     comps = {}
-    for m in re.finditer(r'\(comp \(ref "([^"]+)"\)\s*\(value "([^"]*)"\)\s*\(footprint "([^"]*)"\)', data):
-        comps[m.group(1)] = (m.group(2), m.group(3))
-    idx = data.index("(nets")
-    netsec = data[idx:]
-    end = netsec.rindex(")))")
-    netsec = netsec[:end]
+    for comp in t.getroot().iter("comp"):
+        ref = comp.get("ref")
+        value = comp.findtext("value") or ""
+        fp = comp.findtext("footprint") or ""
+        if ref and not ref.startswith("#"):
+            comps[ref] = (value, fp)
     pinmap, netnodes = {}, {}
-    for nm in re.finditer(r'\(net \(code "(\d+)"\) \(name "([^"]+)"\)', netsec):
-        name = nm.group(2)
-        depth, i = 0, nm.start()
-        while i < len(netsec):
-            if netsec[i] == "(":
-                depth += 1
-            elif netsec[i] == ")":
-                depth -= 1
-                if depth == 0:
-                    break
-            i += 1
-        body = netsec[nm.start():i + 1]
-        nodes = re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"\)', body)
-        netnodes.setdefault(name, []).extend(nodes)
-        for r, p in nodes:
+    for net in t.getroot().iter("net"):
+        name = net.get("name")
+        if not name or name.startswith("unconnected-"):
+            continue
+        name = name.lstrip("/")  # kicadxml prefixes local labels with "/"
+        for node in net.iter("node"):
+            r, p = node.get("ref"), node.get("pin")
+            if not r or r.startswith("#"):
+                continue
             pinmap[(r, p)] = name
+            netnodes.setdefault(name, []).append((r, p))
     return comps, pinmap, netnodes
 
 
@@ -98,8 +95,8 @@ def load_footprint(fp_id):
         lib, name = fp_id.split(":", 1)
     else:
         lib, name = fp_id, fp_id
-    if lib == "LoadCell":
-        d = str(LOADCELL_PRETTY)
+    if lib == "MiniPretty":
+        d = str(MINIPRETTY)
     elif lib == "LOGO_Chalkin":
         d = str(BOARD_PATH.parent)
     else:
@@ -113,55 +110,57 @@ def load_footprint(fp_id):
 
 
 # --------------------------------------------------------------------------
-# Placement plan (ref -> (x_mm, y_mm, rot_deg))
+# Placement plan (ref -> (x_mm, y_mm, rot_deg)), 52 x 40 mm, origin bottom-left.
 #
-# Functional grouping (90 x 60 mm, USB-C protrudes off the left edge):
-#   - Left   : J1 USB-C + VBUS/CC passives, TP4056 charger (U2) + LEDs.
-#   - Center : J2 battery, U3 AP2112 LDO + C8 output decoupling.
-#   - Lower  : X1 load cell + R6/R7 series + C1/C2/C3 filter -> U4 ADS1220,
-#              C4 AVDD decoupling right next to U4 AVDD pins.
-#   - Right  : U1 ESP32-C3-DevKitM-1 socket + R9/R10 strapping.
-#
-# Decoupling placement:
-#   C5 (VBUS) right at J1 VBUS pins (x=10.04).
-#   C6 (VBAT) right at U2 pin5 (VBAT) and near J2.
-#   C8 (+3.3V) right at U3 pin5 (VOUT).
-#   C4 (AVDD) right at U4 pins 9/12/13 (AVDD, right side).
-#   C1/C2/C3 filter right at U4 AIN0/AIN1 and near X1.
+#   - Left edge : J1 USB-C (plug faces -X), U2 TP4056 + LEDs + CC/Rs.
+#   - Bottom    : X1 load cell, J2 battery, SW1 power (cables exit -Y).
+#   - Center    : U4 ADS1220 + filter, U3 LDO, Q1/Q2/D1 power.
+#   - Right/top : U1 MINI-1 with antenna overhanging the top edge,
+#                 strapping Rs + BOOT/EN buttons + decap around it.
 # --------------------------------------------------------------------------
 def placement_plan():
     return {
         # --- USB / charging input (left edge) ---
-        "J1": (6.0, 30.0, 270),      # USB-C, plug faces -X (outside)
-        "C1": (14.0, 28.0, 0),       # VBUS decoupling (was C5), right of J1 VBUS
-        "R1": (14.0, 25.0, 90),      # CC1 pulldown (was R4) near J1 CC1
-        "R2": (14.0, 35.0, 90),      # CC2 pulldown (was R5) near J1 CC2
-        "U1": (28.0, 30.0, 0),       # TP4056 charger (was U2)
-        "R7": (23.0, 34.0, 90),      # PROG set (was R3, 2k -> 500mA)
-        "C5": (34.0, 31.0, 90),      # VBAT bulk (was C6) near U1 pin5
-        "R3": (29.0, 23.5, 90),      # CHRG LED current limit (moved to left edge)
-        "D1": (32.5, 6.0, 90),       # CHRG LED (moved to bottom-left edge)
-        "R4": (24.0, 23.5, 90),      # STDBY LED current limit (moved to left edge)
-        "D2": (27.5, 6.0, -90),      # STDBY LED (moved to bottom-left edge)
-        # --- battery + LDO ---
-        "J2": (40.5, 8.0, 0),       # JST-PH battery (bottom edge, horizontal)
-        "U3": (44.0, 30.0, 0),       # AP2112 LDO
-        "C6": (49.0, 31.0, 0),       # +3.3V decoupling (was C8) right at U3 pin5
-        # --- load cell + analog filter + ADC ---
-        "X1": (24.0, 53.0, 0),       # S-Beam borna 4P, esquina inf-izq
-        "R5": (14.0, 48.0, 90),      # SIG+ series (was R6), X1 pin2 -> U2 AIN0
-        "R6": (14.0, 53.0, 90),      # SIG- series (was R7), X1 pin4 -> U2 AIN1
-        "C3": (14.0, 43.0, 90),      # differential (was C1) across AIN0/AIN1
-        "C2": (12.0, 42.0, 0),       # CM AIN0 (was C2) -> GND
-        "C4": (16.0, 42.0, 0),       # CM AIN1 (was C3) -> GND
-        "U2": (36.0, 39.0, 0),       # ADS1220 (was U4)
-        "C7": (42.5, 41.0, 0),       # +3.3V bulk (new 10uF) near U2 AVDD
-        # --- MCU socket ---
-        # x=53 keeps U4's courtyard (right edge pos.x+24.3=77.3) clear of the
-        # H2 mounting hole at (86,4) and clear of C6/U3 (left, x<51).
-        "U4": (53.0, 8.0, 0),        # ESP32-C3-DevKitM-1 socket (was U1)
-        "R8": (84.0, 20.0, 0),       # GPIO8 strapping pull-up (was R9) near U4 pin25
-        "R9": (84.0, 15.0, 0),       # GPIO9 strapping pull-down (was R10) near U4 pin26
+        "J1": (5.0, 19.0, 270),     # USB-C HRO, plug faces -X (outside)
+        "R1": (8.5, 13.0, 90),      # CC1 pulldown near J1
+        "R2": (8.5, 25.0, 90),      # CC2 pulldown near J1
+        "C1": (9.5, 19.0, 0),       # VBUS decoupling at J1
+        "U2": (13.5, 19.0, 0),      # TP4056 charger
+        "R7": (13.5, 12.5, 0),      # PROG set (2k)
+        "Q1": (13.0, 27.0, 0),      # power-path PMOS
+        "D1": (17.0, 27.0, 0),      # power-path Schottky
+        "D2": (21.0, 24.0, 0),      # CHRG LED
+        "D3": (21.0, 32.0, 0),      # STDBY LED
+        "R3": (17.0, 24.0, 90),     # CHRG LED current limit
+        "R4": (17.0, 32.0, 90),     # STDBY LED current limit
+        # --- battery + power switch + LDO (bottom) ---
+        "J2": (26.0, 4.5, 0),       # JST-PH battery, cable exits -Y
+        "C5": (19.0, 10.0, 0),      # VBAT bulk
+        "Q2": (28.0, 8.0, 0),       # reverse-polarity PMOS
+        "SW1": (38.0, 4.5, 0),      # power slide switch, bottom edge
+        "U3": (36.0, 12.0, 0),      # AP2112 LDO
+        "C3": (36.0, 16.0, 0),      # +3.3V bulk at VOUT
+        # --- load cell + analog filter + ADC (bottom-left/center) ---
+        "X1": (10.0, 4.5, 0),       # XH-4 load cell, cable exits -Y
+        "R5": (12.0, 12.0, 90),     # SIG+ series
+        "R6": (12.0, 16.0, 90),     # SIG- series
+        "C2": (16.0, 14.0, 0),      # differential 100nF
+        "C4": (14.0, 9.0, 0),       # CM 10nF AIN0
+        "C3": (18.0, 9.0, 0),       # CM 10nF AIN1
+        "U4": (20.0, 22.0, 0),      # ADS1220
+        "C6": (26.0, 24.0, 0),      # AVDD decoupling
+        "C7": (36.0, 16.0, 0),      # +3.3V bulk at LDO output
+        "R8": (26.0, 28.0, 0),      # CS pull-up near U4
+        # --- MCU + strapping (right/top) ---
+        "U1": (39.5, 32.0, 0),      # MINI-1, antenna overhangs top edge
+        "C8": (31.0, 34.0, 0),      # module 100nF at 3V3 pin
+        "R9": (36.0, 18.0, 0),      # GPIO8 pull-up
+        "R10": (40.0, 18.0, 0),     # BOOT pull-up
+        "R11": (31.0, 30.0, 0),     # EN pull-up
+        "C9": (31.0, 33.0, 0),      # EN 1uF
+        "R12": (30.0, 24.0, 0),     # MISO pull-up
+        "SW2": (37.0, 12.0, 0),     # BOOT button
+        "SW3": (43.0, 12.0, 0),     # EN button
     }
 
 
@@ -216,10 +215,9 @@ def add_board_outline(board):
 
 
 def add_mounting_holes(board):
-    # Corner mounting holes (3.2mm, M3) at the 4 corners of the 90x60 board.
-    # U1 is placed at x=48 so its courtyard clears H2 at (86,4).
+    # Corner mounting holes (2.5mm, M2.5) at the 4 corners of the 52x40 board.
     for i, (x, y) in enumerate([(4, 4), (BW - 4, 4), (4, BH - 4), (BW - 4, BH - 4)], 1):
-        fp = load_footprint("MountingHole:MountingHole_3.2mm_M3")
+        fp = load_footprint("MountingHole:MountingHole_2.5mm")
         fp.SetReference(f"H{i}")
         fp.Reference().SetVisible(False)
         fp.Value().SetVisible(False)
@@ -244,7 +242,7 @@ def place_component(board, ref, value, fp_id, x, y, rot):
     fp.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
     fp.SetOrientationDegrees(rot)
     # hide reference text where it would overlap copper in dense areas
-    if ref in ("C1", "R1", "R2", "C5", "R4", "U2", "U4", "C2", "C3", "C4"):
+    if ref in ("U1", "U4", "J1", "J2", "X1", "SW1", "SW2", "SW3"):
         fp.Reference().SetVisible(False)
     board.Add(fp)
     return fp
@@ -271,19 +269,47 @@ def assign_nets(board, pinmap, nets):
 
 
 def add_gnd_zones(board, netnodes, net):
-    """Fill GND on both copper layers, keeping out of the routing channels."""
+    """Fill GND on both copper layers, keeping a notch for the antenna area
+    (top edge, above U1: local antenna zone must stay copper-free)."""
     gnd = netnodes["GND"]
+    # (x1,y1,x2,y2) rects; the antenna notch (32,37)-(47,39.5) is excluded
+    rects = [
+        (0.5, 0.5, BW - 0.5, 37.0),
+        (0.5, 37.0, 32.0, BH - 0.5),
+        (47.0, 37.0, BW - 0.5, BH - 0.5),
+    ]
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        for x1, y1, x2, y2 in rects:
+            zone = pcbnew.ZONE(board)
+            zone.SetLayer(layer)
+            zone.SetNet(net)
+            zone.SetLocalClearance(int(0.3 * 1e6))
+            zone.SetMinThickness(int(0.25 * 1e6))
+            zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+            lc = pcbnew.SHAPE_LINE_CHAIN()
+            for px, py in [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]:
+                lc.Append(pcbnew.VECTOR2I(int(px * 1e6), int(py * 1e6)))
+            lc.SetClosed(True)
+            zone.AddPolygon(lc)
+            board.Add(zone)
+
+
+# Antenna keepout: no tracks, vias or copper pour in the antenna overhang
+# region (above U1, top edge). Pads/footprints stay allowed (module GND row
+# solders normally just below this window).
+ANT_KEEPOUT = (32.0, 37.0, 47.0, 39.5)
+
+
+def add_antenna_keepout(board):
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         zone = pcbnew.ZONE(board)
         zone.SetLayer(layer)
-        zone.SetNet(net)
-        zone.SetLocalClearance(int(0.3 * 1e6))
-        zone.SetMinThickness(int(0.25 * 1e6))
-        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
-        # board outline polygon (slightly inset so the zone hugs the edge)
-        outline = [ (0.5, 0.5), (BW-0.5, 0.5), (BW-0.5, BH-0.5), (0.5, BH-0.5) ]
+        zone.SetDoNotAllowTracks(True)
+        zone.SetDoNotAllowVias(True)
+        zone.SetDoNotAllowCopperPour(True)
+        x1, y1, x2, y2 = ANT_KEEPOUT
         lc = pcbnew.SHAPE_LINE_CHAIN()
-        for px, py in outline:
+        for px, py in [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]:
             lc.Append(pcbnew.VECTOR2I(int(px * 1e6), int(py * 1e6)))
         lc.SetClosed(True)
         zone.AddPolygon(lc)
@@ -317,11 +343,10 @@ def configure_design_rules(board):
 
 
 def add_board_text(board):
-    """Model + version silkscreen text (between X1 and the logo)."""
+    """Model + version silkscreen text (top-left corner, clear of parts)."""
     texts = [
-        ("CHALKIN SENSE", 58.5, 57.0, 1.6),
-        ("www.chalkin.es", 54.5, 54.5, 0.9),
-        ("REV 0.2", 53.0, 52.5, 1.3),
+        ("CHALKIN SENSE MINI", 8.0, 36.5, 1.4),
+        ("REV 1.0", 8.0, 34.6, 1.0),
     ]
     for label, x, y, h in texts:
         t = pcbnew.PCB_TEXT(board)
@@ -334,14 +359,12 @@ def add_board_text(board):
 
 
 def add_pin_labels(board):
-    """Silkscreen pin labels on X1 (load cell borna) and J2 (battery) so wiring
-    is clear. X1 pins are at y=53 (pitch 5.08mm), labels sit below at y~49.
-    J2 pins are at y=8 (pitch 2mm), labels sit above at y~12."""
+    """Silkscreen pin labels on X1 (load cell), J2 (battery) and buttons."""
     x1_labels = [
-        ("+3.3V", 24.0, 46.5, 0.8),
-        ("/SIG+", 29.08, 46.5, 0.8),
-        ("GND", 34.16, 46.5, 0.8),
-        ("/SIG-", 39.24, 46.5, 0.8),
+        ("+3.3V", 6.25, 10.0, 0.7),
+        ("SIG+", 8.75, 10.0, 0.7),
+        ("SIG-", 11.25, 10.0, 0.7),
+        ("GND", 13.75, 10.0, 0.7),
     ]
     for label, x, y, h in x1_labels:
         t = pcbnew.PCB_TEXT(board)
@@ -350,10 +373,13 @@ def add_pin_labels(board):
         t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
         t.SetTextSize(pcbnew.VECTOR2I(int(h * 1e6), int(h * 1e6)))
         t.SetTextThickness(int(0.2 * 1e6))
+        t.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T))
         board.Add(t)
     j2_labels = [
-        ("VBAT", 40.0, 4.5, 0.8, 0),
-        ("GND", 43.5, 4.5, 0.8, 0),
+        ("VBAT", 25.0, 6.5, 0.7, 0),
+        ("GND", 27.0, 6.5, 0.7, 0),
+        ("BOOT", 37.0, 16.0, 0.7, 0),
+        ("EN", 43.0, 16.0, 0.7, 0),
     ]
     for label, x, y, h, rot in j2_labels:
         t = pcbnew.PCB_TEXT(board)
@@ -383,11 +409,9 @@ def add_logo(board):
 
 
 def add_gnd_vias(board, gnd_net):
-    """Stitching vias tying the F.Cu/B.Cu GND zones together around the board."""
+    """Stitching vias tying the F.Cu/B.Cu GND zones together."""
     positions = [
-        (20, 20), (40, 20), (60, 20),
-        (20, 40), (50, 12),
-        (12, 16), (12, 45), (46, 10), (30, 50), (78, 10), (74, 26),
+        (10, 32), (24, 32), (8, 24), (48, 14), (48, 24), (30, 6), (16, 32),
     ]
     for x, y in positions:
         via = pcbnew.PCB_VIA(board)
@@ -405,16 +429,26 @@ def main():
 
     board = pcbnew.LoadBoard(str(BOARD_PATH))
     board.DeleteAllFootprints()
-    for z in list(board.Zones()):
+    # Collect everything first: removing zones invalidates the SWIG-backed
+    # drawing/track lists, so materialize all removal lists before removing.
+    kill_zones = list(board.Zones())
+    kill_edge = [a for a in list(board.GetDrawings())
+                 if a.GetLayer() == pcbnew.Edge_Cuts]
+    kill_tracks = list(board.GetTracks())
+    kill_silk = [t for t in list(board.GetDrawings())
+                 if t.GetClass() == "PCB_TEXT"
+                 and t.GetLayerName() in ("F.Silkscreen", "B.Silkscreen")]
+    for z in kill_zones:
         board.Remove(z)
-    for a in list(board.GetDrawings()):
-        if a.GetLayer() == pcbnew.Edge_Cuts:
-            board.Remove(a)
-    for tr in list(board.GetTracks()):
+    for a in kill_edge:
+        board.Remove(a)
+    for tr in kill_tracks:
         board.Remove(tr)
-    for t in list(board.GetDrawings()):
-        if t.GetClass() == "PCB_TEXT" and t.GetLayerName() in ("F.Silkscreen", "B.Silkscreen"):
+    for t in kill_silk:
+        try:
             board.Remove(t)
+        except Exception:
+            pass
 
     configure_design_rules(board)
     add_board_outline(board)
@@ -427,10 +461,10 @@ def main():
 
     assign_nets(board, pinmap, nets)
     add_gnd_zones(board, netnodes, nets["GND"])
+    add_antenna_keepout(board)
     add_gnd_vias(board, nets["GND"])
     add_board_text(board)
     add_pin_labels(board)
-    add_logo(board)
 
     pcbnew.SaveBoard(str(BOARD_PATH), board)
     fix_reference_positions()
@@ -438,16 +472,9 @@ def main():
 
 
 def fix_reference_positions():
-    """Move reference silkscreen text out from under the component body so it
-    stays readable after soldering. The PCB_FIELD API is unreliable for moving
-    fields, so we edit the saved .kicad_pcb text directly."""
-    moves = {
-        # ref: (old_at, new_at) - (at X Y ROT) of the Reference property
-        # user-moved reference text positions (moved in the KiCad GUI)
-        "D2": ("0 -1.65 0", "2.5 0 0"),
-        "J2": ("1 -2.9 0", "-3.5 0.5 0"),
-        "X1": ("7.62 -6.32 0", "19 -0.5 0"),
-    }
+    """Move reference silkscreen text out from under component bodies (edit
+    the saved .kicad_pcb text directly). Empty for mini v1 (review renders)."""
+    moves = {}
     txt = BOARD_PATH.read_text()
     for ref, (old, new) in moves.items():
         pattern = r'\(property "Reference" "' + ref + r'"[^\n]*\n\s*\(at ' + re.escape(old) + r'\)'
