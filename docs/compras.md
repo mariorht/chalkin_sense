@@ -67,7 +67,7 @@
 | Batería LiPo 1S 3.7V 500-1000mAh con conector JST-PH 2.0mm | Verificar polaridad del conector |
 | Headers hembra 2.54mm (2×15 pines) | Para zócalo del devkit |
 
-## Renders de la PCB rev 0.3
+## Renders de la PCB rev 0.4
 
 | Vista | Imagen |
 | :--- | :--- |
@@ -75,4 +75,4 @@
 | Inferior | ![Bottom](../imgs/pcb/pcb_bottom.png) |
 | Isométrica | ![Iso](../imgs/pcb/pcb_iso.png) |
 
-Modelo STEP 3D: `hardware/kicad/chalkin_sense/output/3d/pcb.step`
+Modelo STEP 3D: `hardware/kicad/chalkin_sense/output/step/chalkin_sense.step`
