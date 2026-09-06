@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "MiniPretty")(type "KiCad")(uri "${KIPRJMOD}/MiniPretty.pretty")(options "")(descr "Mini footprints (EasyEDA/LCSC)"))
+)

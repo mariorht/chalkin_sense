@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "MiniParts")(type "KiCad")(uri "${KIPRJMOD}/MiniParts.kicad_sym")(options "")(descr "Mini: MINI-1, PH, XH, tact, MSK12C02 (EasyEDA/LCSC)"))
+)
