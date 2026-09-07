@@ -5048,6 +5048,16 @@
 	)
 	(wire
 		(pts
+			(xy 275.59 93.98) (xy 279.4 93.98)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "295ca333-8f95-48fb-9925-2f6fd6f83ce1")
+	)
+	(wire
+		(pts
 			(xy 86.36 69.85) (xy 83.82 69.85)
 		)
 		(stroke
@@ -6078,6 +6088,16 @@
 	)
 	(wire
 		(pts
+			(xy 302.26 93.98) (xy 304.8 93.98)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "d9b134d0-bd34-4fe9-9d5e-3afdc0dd39c3")
+	)
+	(wire
+		(pts
 			(xy 382.27 92.71) (xy 382.27 97.79)
 		)
 		(stroke
@@ -6265,6 +6285,16 @@
 			(type solid)
 		)
 		(uuid "ebee2c9e-8258-484d-8fa3-f827a9f64af8")
+	)
+	(wire
+		(pts
+			(xy 287.02 93.98) (xy 294.64 93.98)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "f21b7fcb-eb86-416d-ae76-10d0fb66f388")
 	)
 	(wire
 		(pts
@@ -6725,6 +6755,16 @@
 			(justify left bottom)
 		)
 		(uuid "395fc855-3a3b-4f70-a12b-83e387f17c63")
+	)
+	(label "PWR_ANODE"
+		(at 290.59 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "39ef7132-778f-48cb-82c1-ed72f5961a5b")
 	)
 	(label "GPIO8"
 		(at 326.39 130.81 0)
@@ -7226,6 +7266,16 @@
 		)
 		(uuid "9f1b3571-8f11-4b51-bb02-e648a8d0bc87")
 	)
+	(label "+3.3V"
+		(at 275.59 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9f978d3e-98ea-4ad4-b90e-52d69960e74d")
+	)
 	(label "GND"
 		(at 326.39 80.01 0)
 		(effects
@@ -7335,6 +7385,16 @@
 			(justify left bottom)
 		)
 		(uuid "b4fc40f8-ca92-45b5-8722-4a81ee1246a0")
+	)
+	(label "GND"
+		(at 304.8 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b7c281a7-1ccb-4ffc-a48c-eeffc808aa4d")
 	)
 	(label "+5V"
 		(at 22.86 76.2 0)
@@ -10126,6 +10186,81 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 283.21 93.98 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c2078155-4899-4663-9b90-4ee9071dd8d5")
+		(property "Reference" "R13"
+			(at 283.21 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 283.464 91.694 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 283.21 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 283.21 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 283.21 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
+			(at 283.21 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3746cc42-b723-4e89-989f-4c873a0d2e39")
+		)
+		(pin "2"
+			(uuid "2e0c6a1e-de76-4d31-b8e2-bbd13533fe2c")
+		)
+		(instances
+			(project "chalkin_sense_mini"
+				(path "/0cb07d51-b799-459f-b8b5-bc2e8187c54f"
+					(reference "R13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "MiniParts:ESP32-C3-MINI-1-N4")
 		(at 347.98 107.95 0)
 		(unit 1)
@@ -10951,6 +11086,81 @@
 			(project "chalkin_sense_mini"
 				(path "/0cb07d51-b799-459f-b8b5-bc2e8187c54f"
 					(reference "C4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 298.45 93.98 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f3c90f9f-b20f-478e-8300-29b352cd4a36")
+		(property "Reference" "D5"
+			(at 298.45 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LED (PWR)"
+			(at 298.45 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric"
+			(at 298.45 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 298.45 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 298.45 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2296"
+			(at 298.45 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d5ba1ed8-3ea1-4ca7-af82-e2fc654740e3")
+		)
+		(pin "2"
+			(uuid "f2bfd21c-eac3-4042-af20-8475cfe5ba6f")
+		)
+		(instances
+			(project "chalkin_sense_mini"
+				(path "/0cb07d51-b799-459f-b8b5-bc2e8187c54f"
+					(reference "D5")
 					(unit 1)
 				)
 			)

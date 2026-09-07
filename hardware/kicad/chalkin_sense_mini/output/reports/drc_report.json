@@ -1,0 +1,163 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-09-07T19:38:21+0200",
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "9.0.9",
+    "schematic_parity": [],
+    "source": "chalkin_sense_mini.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone [/GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 158.5,
+                        "y": 29.5
+                    },
+                    "uuid": "d82b7534-145e-4ec6-979b-481c94a152c1"
+                },
+                {
+                    "description": "Zone [/GND] on F.Cu, priority 1",
+                    "pos": {
+                        "x": 88.5,
+                        "y": 31.0
+                    },
+                    "uuid": "647780f1-0e23-4a79-bc23-5e215468c98d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/VBAT] of Q2 on F.Cu",
+                    "pos": {
+                        "x": 102.95,
+                        "y": 58.875
+                    },
+                    "uuid": "5f8c451a-5f9d-4893-ab3d-69dc4f367e4d"
+                },
+                {
+                    "description": "Track [/VBAT] on F.Cu, length 7.2478 mm",
+                    "pos": {
+                        "x": 102.624636,
+                        "y": 42.125
+                    },
+                    "uuid": "2be336cf-f15b-4b24-bf79-df4840459a62"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": [
+        {
+            "comment": "",
+            "description": "Silkscreen clipped by board edge",
+            "excluded": true,
+            "items": [
+                {
+                    "description": "Arc on Edge.Cuts",
+                    "pos": {
+                        "x": 145.0001,
+                        "y": 52.0001
+                    },
+                    "uuid": "2504ed94-6726-4fbe-b5bd-827c05288d62"
+                },
+                {
+                    "description": "Segment of U4 on F.Silkscreen",
+                    "pos": {
+                        "x": 128.4,
+                        "y": 48.6
+                    },
+                    "uuid": "bb740c8b-8c29-446a-bcc3-c81bac638acb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "comment": "",
+            "description": "Silkscreen clipped by board edge",
+            "excluded": true,
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 140.0,
+                        "y": 63.0
+                    },
+                    "uuid": "e125e848-20d8-4237-a3ec-8ee967a8a44c"
+                },
+                {
+                    "description": "Segment of U4 on F.Silkscreen",
+                    "pos": {
+                        "x": 128.4,
+                        "y": 61.8
+                    },
+                    "uuid": "cf316107-d02f-4f78-aa58-1b196ed5d021"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "comment": "",
+            "description": "Silkscreen clipped by board edge",
+            "excluded": true,
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 135.0,
+                        "y": 68.0
+                    },
+                    "uuid": "84097e01-39bf-4ce2-9484-ee3002d546bd"
+                },
+                {
+                    "description": "Segment of SW1 on F.Silkscreen",
+                    "pos": {
+                        "x": 110.65,
+                        "y": 66.88
+                    },
+                    "uuid": "5a34193a-ee57-46bc-92dc-08eda1d14bf0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "comment": "",
+            "description": "Silkscreen clipped by board edge",
+            "excluded": true,
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 135.0,
+                        "y": 68.0
+                    },
+                    "uuid": "84097e01-39bf-4ce2-9484-ee3002d546bd"
+                },
+                {
+                    "description": "Segment of SW1 on F.Silkscreen",
+                    "pos": {
+                        "x": 111.93,
+                        "y": 68.48
+                    },
+                    "uuid": "b97f388e-f858-4f98-a064-c225af1b21ca"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        }
+    ]
+}

@@ -1,0 +1,215 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-09-07T17:33:36+0200",
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "9.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/0cb07d51-b799-459f-b8b5-bc2e8187c54f",
+            "violations": [
+                {
+                    "description": "Symbol 'USB_C_16P_HRO' not found in symbol library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol J1 [USB_C_16P_HRO]",
+                            "pos": {
+                                "x": 0.3937,
+                                "y": 0.6985
+                            },
+                            "uuid": "b564ca00-1a26-4a87-abd8-0a1c0965b1c4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol 'USBLC6-2SC6' not found in symbol library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol D4 [USBLC6-2SC6]",
+                            "pos": {
+                                "x": 0.9398,
+                                "y": 1.0414
+                            },
+                            "uuid": "b5b13287-0d8c-4410-a674-1414824544db"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol 'BX-XH2.54-4PWT' doesn't match copy in library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol X1 [BX-XH2.54-4PWT]",
+                            "pos": {
+                                "x": 0.4953,
+                                "y": 1.7018
+                            },
+                            "uuid": "60e0c505-f084-4008-8d3f-8c02d69aeae3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'WAFER-PH2.0-2PWB' doesn't match copy in library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol J2 [WAFER-PH2.0-2PWB]",
+                            "pos": {
+                                "x": 2.2479,
+                                "y": 0.6985
+                            },
+                            "uuid": "349231ea-a5cb-498d-babf-1fe5c0ee2460"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'MSK12C02' doesn't match copy in library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol SW1 [MSK12C02]",
+                            "pos": {
+                                "x": 2.6035,
+                                "y": 0.8509
+                            },
+                            "uuid": "872897a7-0211-4a6e-88dd-b0e942c0fd3b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 0.0381 mm",
+                            "pos": {
+                                "x": 2.66,
+                                "y": 0.95
+                            },
+                            "uuid": "295ca333-8f95-48fb-9925-2f6fd6f83ce1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol R13 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 2.6981,
+                                "y": 0.95
+                            },
+                            "uuid": "3746cc42-b723-4e89-989f-4c873a0d2e39"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 0.0762 mm",
+                            "pos": {
+                                "x": 2.7743,
+                                "y": 0.95
+                            },
+                            "uuid": "f21b7fcb-eb86-416d-ae76-10d0fb66f388"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol D5 Pin 1 [K, Passive, Line]",
+                            "pos": {
+                                "x": 2.9267,
+                                "y": 0.95
+                            },
+                            "uuid": "d5ba1ed8-3ea1-4ca7-af82-e2fc654740e3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 0.0254 mm",
+                            "pos": {
+                                "x": 2.9267,
+                                "y": 0.95
+                            },
+                            "uuid": "d9b134d0-bd34-4fe9-9d5e-3afdc0dd39c3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol 'ESP32-C3-MINI-1-N4' doesn't match copy in library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol U4 [ESP32-C3-MINI-1-N4]",
+                            "pos": {
+                                "x": 3.4798,
+                                "y": 1.0795
+                            },
+                            "uuid": "c5b6131e-d68e-4ecb-b588-4e1bd61641b1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'TS-1187A-B-A-B' doesn't match copy in library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol SW2 [TS-1187A-B-A-B]",
+                            "pos": {
+                                "x": 3.6195,
+                                "y": 1.6002
+                            },
+                            "uuid": "0fd3d7f6-0cdd-461f-8a77-9d41de6bd60d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'TS-1187A-B-A-B' doesn't match copy in library 'MiniParts'",
+                    "items": [
+                        {
+                            "description": "Symbol SW3 [TS-1187A-B-A-B]",
+                            "pos": {
+                                "x": 3.8481,
+                                "y": 1.6002
+                            },
+                            "uuid": "0a78b502-0f78-4b4f-9da4-5eefb32535e6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        }
+    ],
+    "source": "chalkin_sense_mini.kicad_sch"
+}

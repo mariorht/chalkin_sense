@@ -44,7 +44,7 @@
 | C15195 | 10nF | 0402 | 2 | 20 |
 | C440198 | 10uF | 0805 | 2 | 5 |
 | C27834 | 5.1kΩ | 0805 | 2 | 10 |
-| C17513 | 1kΩ | 0805 | 4 | 10 |
+| C17513 | 1kΩ | 0805 | 5 | 10 |
 | C17604 | 2kΩ | 0805 | 1 | 10 |
 | C17414 | 10kΩ | 0805 | 2 | 10 |
 
@@ -54,6 +54,7 @@
 | :--- | :--- | :--- | :--- | :--- | ---: |
 | C84259 | Azul 465nm | 0805 | D1 | **Cargando** (CHRG del TP4056, activo en bajo) | 1 |
 | C84256 | Rojo 630nm | 0805 | D2 | Carga completa (STDBY del TP4056, activo en bajo) | 1 |
+| C2296 | Amarillo ~590nm | 0805 | D5 (mini) | **Power 3.3V** (siempre encendido con LDO, ~1.3mA con 1k) | 1 |
 
 > **Nota de montaje (rev 0.3):** en lugar del rojo habitual, se montó el LED azul en D1. Por tanto, **azul encendido = cargando** y **rojo encendido = carga completa**. Si se monta según BOM original (rojo en D1), los colores se invierten.
 
