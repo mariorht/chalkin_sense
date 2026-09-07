@@ -9,13 +9,29 @@
 | C48263 | ADS1220IPWR | TSSOP-16 | ADC SPI 24 bits | 1 |
 | C23380830 | AP2112K-3.3TRG1 | SOT-23-5 | LDO 3.3V | 1 |
 | C725790 | TP4056 | ESOP-8 | Cargador Li-ion 1A | 1 |
-| C15127 | AO3401A | SOT-23 | MOSFET canal-P (power path) | 1 |
+| C15127 | AO3401A | SOT-23 | MOSFET canal-P (power path) | 2 |
+| C2838502 | ESP32-C3-MINI-1-N4 | Módulo SMD 13.2×16.6 | MCU WiFi/BLE (U4) | 1 |
 
-### Conector USB-C
+### Conector USB-C (mini: J1)
 
 | LCSC | MPN | Package | Cant |
 | :--- | :--- | :--- | ---: |
-| C5187472 | TYPE-C 16P QTWT (SHOU HAN) | SMD | 1 |
+| C165948 | HRO TYPE-C-31-M-12 | SMD 16P | 1 |
+
+> rev 0.4 usaba C5187472 (QTWT). Para la mini se pide **C165948**.
+
+### Conectores SMD (mini: J2 batería, X1 célula)
+
+| LCSC | MPN | Package | Cant |
+| :--- | :--- | :--- | ---: |
+| C3029440 | JST-PH 2.0mm 2P wafer | SMD | 1 |
+| C18077874 | XH 4P clon | SMD 2.50mm | 1 |
+
+### Pulsadores (mini: SW2 BOOT, SW3 EN)
+
+| LCSC | MPN | Package | Cant |
+| :--- | :--- | :--- | ---: |
+| C318884 | TS-1187A | SMD 4P | 2 |
 
 ### Interruptor encendido
 
@@ -39,26 +55,26 @@
 
 | LCSC | Valor | Package | Cant usada | Cant recomendada |
 | :--- | :--- | :--- | ---: | ---: |
-| C28323 | 1uF | 0805 | 1 | 10 |
-| C1525 | 100nF | 0402 | 2 | 20 |
-| C15195 | 10nF | 0402 | 2 | 20 |
+| C28323 | 1uF | 0805 | 3 | 10 |
+| C161362 | 100nF 6.3V X5R (Murata GRM022) | 01005 | 2 | 20 |
+| C913610 | 10nF (Murata GRM022) | 01005 | 2 | 20 |
 | C440198 | 10uF | 0805 | 2 | 5 |
 | C27834 | 5.1kΩ | 0805 | 2 | 10 |
 | C17513 | 1kΩ | 0805 | 5 | 10 |
 | C17604 | 2kΩ | 0805 | 1 | 10 |
-| C17414 | 10kΩ | 0805 | 2 | 10 |
+| C17414 | 10kΩ | 0805 | 5 | 10 |
 
 ### LEDs
 
 | LCSC | Color | Package | Posición | Función | Cant |
 | :--- | :--- | :--- | :--- | :--- | ---: |
-| C84259 | Azul 465nm | 0805 | D1 | **Cargando** (CHRG del TP4056, activo en bajo) | 1 |
-| C84256 | Rojo 630nm | 0805 | D2 | Carga completa (STDBY del TP4056, activo en bajo) | 1 |
+| C98222 | Azul 468nm (Lite-On) | 0805 | D2 (mini) | **Cargando** (CHRG del TP4056, activo en bajo) | 1 |
+| C94868 | Rojo 639nm (Lite-On) | 0805 | D3 (mini) | Carga completa (STDBY del TP4056, activo en bajo) | 1 |
 | C2296 | Amarillo ~590nm | 0805 | D5 (mini) | **Power 3.3V** (siempre encendido con LDO, ~1.3mA con 1k) | 1 |
 
 > **Nota de montaje (rev 0.3):** en lugar del rojo habitual, se montó el LED azul en D1. Por tanto, **azul encendido = cargando** y **rojo encendido = carga completa**. Si se monta según BOM original (rojo en D1), los colores se invierten.
 
-### Conectores THT
+### Conectores THT (solo rev 0.4, la mini no los usa)
 
 | LCSC | Componente | Cant |
 | :--- | :--- | ---: |
