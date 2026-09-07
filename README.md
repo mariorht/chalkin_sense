@@ -13,6 +13,8 @@ Todo el proyecto (PCB, firmware, mecánica y documentación) es libre para usar,
 
 ![PCB rev 0.3](imgs/pcb/pcb_top.png)
 
+![PCB Mini rev 1.0](imgs/pcb/mini_top.png)
+
 ## Características
 
 - **Fuerza máxima** en kg / N.

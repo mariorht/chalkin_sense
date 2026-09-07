@@ -99,3 +99,13 @@
 | Isométrica | ![Iso](../imgs/pcb/pcb_iso.png) |
 
 Modelo STEP 3D: `hardware/kicad/chalkin_sense/output/step/chalkin_sense.step`
+
+## Renders de la Mini rev 1.0
+
+| Vista | Imagen |
+| :--- | :--- |
+| Superior | ![Top](../imgs/pcb/mini_top.png) |
+| Inferior | ![Bottom](../imgs/pcb/mini_bottom.png) |
+| Isométrica | ![Iso](../imgs/pcb/mini_iso.png) |
+
+Modelo STEP 3D: `hardware/kicad/chalkin_sense_mini/output/3d/pcb.step`
