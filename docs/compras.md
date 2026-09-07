@@ -29,6 +29,12 @@
 | :--- | :--- | :--- | ---: |
 | C8598 | B5819W SL | SOD-123 | 1 |
 
+### Protección ESD USB (D4)
+
+| LCSC | MPN | Package | Función | Cant |
+| :--- | :--- | :--- | :--- | ---: |
+| C7519 | USBLC6-2SC6 (ST) | SOT-23-6L | Array TVS 2 líneas + VBUS para D+/D- (extended) | 1 |
+
 ### Pasivos
 
 | LCSC | Valor | Package | Cant usada | Cant recomendada |

@@ -1,0 +1,8 @@
+(version 1)
+
+# 01005 (C161362/C913610) intra-footprint pad gaps are 0.10mm by the
+# qualified EasyEDA/JLC footprint. JLC process floor is 0.089mm (3.5mil),
+# so this is fabricable; keep the board-wide 0.2mm rule everywhere else.
+(rule "01005_clearance"
+    (constraint clearance (min 0.09mm))
+    (condition "(A.insideCourtyard('C2') && B.insideCourtyard('C2')) || (A.insideCourtyard('C3') && B.insideCourtyard('C3')) || (A.insideCourtyard('C4') && B.insideCourtyard('C4')) || (A.insideCourtyard('C8') && B.insideCourtyard('C8'))"))

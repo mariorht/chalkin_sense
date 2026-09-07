@@ -276,7 +276,7 @@
 			)
 		)
 	)
-	(pad "" thru_hole circle
+	(pad "" np_thru_hole circle
 		(at -1.5 0.55)
 		(size 0.9 0.9)
 		(drill 0.9)
@@ -284,7 +284,7 @@
 		(remove_unused_layers no)
 		(uuid "0c7564a1-4141-49e6-96b8-3343935da912")
 	)
-	(pad "" thru_hole circle
+	(pad "" np_thru_hole circle
 		(at 1.5 0.55)
 		(size 0.9 0.9)
 		(drill 0.9)

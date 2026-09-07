@@ -1,0 +1,193 @@
+(footprint "SOT-23-6L"
+	(version 20241229)
+	(generator "chalkin_mini")
+	(generator_version "1.0")
+	(layer "F.Cu")
+	(descr "SOT-23-6L, USBLC6-2SC6 (ST), pads 0.6x1.2")
+	(tags "SOT-23-6L USBLC6 ESD")
+	(property "Reference" "REF**"
+		(at 0 -2.9 0)
+		(layer "F.SilkS")
+		(uuid "a1b2c3d4-1111-4222-8333-444455556666")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SOT-23-6L"
+		(at 0 2.9 0)
+		(layer "F.Fab")
+		(uuid "a1b2c3d4-2222-4222-8333-444455556666")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "a1b2c3d4-3333-4222-8333-444455556666")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(hide yes)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "a1b2c3d4-4444-4222-8333-444455556666")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(hide yes)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -2.1 -1.775)
+		(end 2.1 -1.775)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b1b2c3d4-1111-4222-8333-444455556666")
+	)
+	(fp_line
+		(start 2.1 -1.775)
+		(end 2.1 1.775)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b1b2c3d4-2222-4222-8333-444455556666")
+	)
+	(fp_line
+		(start 2.1 1.775)
+		(end -2.1 1.775)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b1b2c3d4-3333-4222-8333-444455556666")
+	)
+	(fp_line
+		(start -2.1 1.775)
+		(end -2.1 -1.775)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b1b2c3d4-4444-4222-8333-444455556666")
+	)
+	(fp_line
+		(start -0.812 -1.462)
+		(end 0.812 -1.462)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c1b2c3d4-1111-4222-8333-444455556666")
+	)
+	(fp_line
+		(start 0.812 -1.462)
+		(end 0.812 1.462)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c1b2c3d4-2222-4222-8333-444455556666")
+	)
+	(fp_line
+		(start 0.812 1.462)
+		(end -0.812 1.462)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c1b2c3d4-3333-4222-8333-444455556666")
+	)
+	(fp_line
+		(start -0.812 1.462)
+		(end -0.812 -1.462)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c1b2c3d4-4444-4222-8333-444455556666")
+	)
+	(fp_line
+		(start -1.85 -1.6)
+		(end -0.65 -1.6)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d1b2c3d4-1111-4222-8333-444455556666")
+	)
+	(pad "1" smd rect
+		(at -1.25 -0.95)
+		(size 1.2 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "e1b2c3d4-1111-4222-8333-444455556666")
+	)
+	(pad "2" smd rect
+		(at -1.25 0)
+		(size 1.2 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "e1b2c3d4-2222-4222-8333-444455556666")
+	)
+	(pad "3" smd rect
+		(at -1.25 0.95)
+		(size 1.2 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "e1b2c3d4-3333-4222-8333-444455556666")
+	)
+	(pad "4" smd rect
+		(at 1.25 0.95)
+		(size 1.2 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "e1b2c3d4-4444-4222-8333-444455556666")
+	)
+	(pad "5" smd rect
+		(at 1.25 0)
+		(size 1.2 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "e1b2c3d4-5555-4222-8333-444455556666")
+	)
+	(pad "6" smd rect
+		(at 1.25 -0.95)
+		(size 1.2 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "e1b2c3d4-6666-4222-8333-444455556666")
+	)
+
+	(model "${KIPRJMOD}/3dshapes/SOT-23-6.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -353,7 +353,7 @@
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/3dshapes/CONN-SMD_2P-P2.00_XUNPU_WAFER-PH2.0-2PWB.step"
 		(offset
-			(xyz 0 0 0)
+			(xyz 0 1.57 2.8)
 		)
 		(scale
 			(xyz 1 1 1)
