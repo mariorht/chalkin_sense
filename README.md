@@ -52,7 +52,7 @@ chalkin_sense/
 ├── chalkin_sense.kicad_pro/.sch/.pcb   # Proyecto KiCad (en la raíz, requerido por el MCP)
 ├── docs/                 # Documentación (instalación, especificación, calibración, BLE)
 ├── hardware/
-│   └── mechanical/       # Carcasa y piezas 3D (STL / CAD)
+│   └── mechanical/       # Carcasa y piezas 3D (STL)
 ├── firmware/
 │   ├── platformio.ini    # Configuración de PlatformIO (ESP32-C3 + Arduino)
 │   ├── src/              # Código fuente del firmware
