@@ -30,6 +30,13 @@
   #log { background:#000; border:1px solid #333; border-radius:6px; height:200px;
          overflow-y:auto; font:12px/1.5 monospace; padding:8px; margin-top:12px; }
   .btnrow { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .calrow { display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+            margin-top:12px; padding:10px; background:#1c1c1c;
+            border:1px solid #333; border-radius:6px; }
+  .calrow label { font-size:13px; color:#aaa; }
+  .calrow input { background:#222; color:#fff; border:1px solid #555;
+                  border-radius:6px; padding:6px 8px; width:90px; }
+  .hint { font-size:12px; color:#888; margin-top:6px; }
 </style>
 </head>
 <body>
@@ -49,11 +56,15 @@
       <div class="metric"><span>RFD (máx)</span><b id="rfd">0.0 kg/s</b></div>
       <div class="metric"><span>TUT</span><b id="tut">0.0 s</b></div>
     </div>
+    <div class="calrow">
+      <label for="calWeight">Peso patrón (kg):</label>
+      <input id="calWeight" type="number" min="0.1" step="0.1" value="10">
+      <button id="btnCal" class="primary">Calibrar con este peso</button>
+      <button data-cmd="TARA">Fijar cero (TARA)</button>
+      <button data-cmd="GETCAL">Ver calibración</button>
+    </div>
+    <div class="hint">Calibrar: pon 0 kg y pulsa «Fijar cero»; luego pon el peso patrón, escribe su masa y pulsa «Calibrar con este peso».</div>
     <div class="btnrow">
-      <button data-cmd="TARA">TARA</button>
-      <button data-cmd="CAL 10">CAL 10</button>
-      <button data-cmd="CAL 20">CAL 20</button>
-      <button data-cmd="GETCAL">GETCAL</button>
       <button data-cmd="STATS">STATS</button>
       <button data-cmd="SIM_PULL">SIM_PULL</button>
       <button data-cmd="SIM_AUTO" id="btnAuto">SIM_AUTO: on</button>
@@ -250,6 +261,13 @@ document.querySelectorAll("[data-cmd]").forEach(b => {
 
 $("btnConnect").addEventListener("click", connect);
 $("btnDisconnect").addEventListener("click", disconnect);
+
+// Calibración con peso patrón arbitrario
+$("btnCal").addEventListener("click", () => {
+  const v = parseFloat($("calWeight").value);
+  if (!(v > 0)) { log("ERROR: peso patrón inválido"); return; }
+  sendCommand("CAL " + v);
+});
 
 // ---------- Gráfica ----------
 const canvas = $("chart");

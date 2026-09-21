@@ -28,25 +28,25 @@ static NimBLECharacteristic *s_forceChar = nullptr;
 static NimBLECharacteristic *s_ctrlChar = nullptr;
 
 class ServerCallbacks : public NimBLEServerCallbacks {
-  void onConnect(NimBLEServer *server, NimBLEConnInfo &connInfo) override {
+  void onConnect(NimBLEServer *server) override {
     if (s_instance) s_instance->onConnect();
   }
-  void onDisconnect(NimBLEServer *server, NimBLEConnInfo &connInfo,
-                    int reason) override {
+  void onDisconnect(NimBLEServer *server) override {
     if (s_instance) s_instance->onDisconnect();
+    Log.println("BLE: desconectado");
     NimBLEDevice::startAdvertising(); // vuelve a anunciarse
   }
 };
 
 class ForceCallbacks : public NimBLECharacteristicCallbacks {
-  void onSubscribe(NimBLECharacteristic *pCharacteristic, NimBLEConnInfo &connInfo,
-                   uint16_t subValue) override {
+  void onSubscribe(NimBLECharacteristic *pCharacteristic,
+                   ble_gap_conn_desc *desc, uint16_t subValue) override {
     if (s_instance) s_instance->onSubscribe(subValue);
   }
 };
 
 class CtrlCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo &connInfo) override {
+  void onWrite(NimBLECharacteristic *c) override {
     if (!s_instance) return;
     NimBLEAttValue v = c->getValue();
     s_instance->onControlWrite(
@@ -81,7 +81,7 @@ void BLEApp::begin(AppCtx *ctx) {
   // El nombre va en el scan response (el UUID de 128 bits casi llena el
   // paquete ADV legacy y el nombre no cabría). El filtro por nombre de la web
   // (requestDevice) necesita que el nombre esté anunciado.
-  adv->enableScanResponse(true);
+  adv->setScanResponse(true);
   adv->setName(BLE_DEVICE_NAME);
   adv->addServiceUUID(SERVICE_UUID);
   adv->start();
@@ -164,6 +164,7 @@ void BLEApp::sendFrame() {
 
   s_forceChar->setValue(frame, 3 + 8 * pendingCount_);
   s_forceChar->notify();
+  framesSent_++;
   seq_++;
   pendingCount_ = 0;
 }

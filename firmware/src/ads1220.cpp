@@ -15,21 +15,49 @@
 #define ADS1220_CMD_STOP  0x0AU
 #define ADS1220_WREG_BASE 0x40U  // 0x40 | (reg << 1) | R/W
 
-// CONFIG0: diagnóstico: MUX AIN0-AIN1 (00), ganancia 1 (000) para no saturar.
-// Normal de operación: ganancia 128 (0111) → 0x1E; de prueba: ganancia 1 → 0x00.
-#define ADS1220_CFG0 0x00U
+// CONFIG0: MUX AIN0-AIN1 (0000), ganancia 128 (111), PGA activo (bit0=0).
+// Bit 3:1 = GAIN[2:0], bit 0 = PGA_BYPASS, bits 7:4 = MUX[3:0]  ->  0x0E.
+#define ADS1220_CFG0 0x0EU
 // CONFIG1: SAMPLES_PER_SECOND (DR[2:0] + modo continuo CM=00).
 #define ADS1220_CFG1 SAMPLES_PER_SECOND
-// CONFIG2: diagnóstico: referencia interna 2.048V (VREF=0 → 0x00).
-// Normal: externa REFP0/REFN0 → 0x80. Prueba: interna → 0x00.
-#define ADS1220_CFG2 0x00U
+// CONFIG2: referencia externa REFP0/REFN0 (VREF=01 en bits 7:6)  ->  0x40.
+// Ratiométrico con la excitación de la célula (misma 3.3V): cancela el ruido.
+#define ADS1220_CFG2 0x40U
 // CONFIG3: sensor de temperatura desactivado, IDAC off.
 #define ADS1220_CFG3 0x00U
 
 // Velocidad SPI del ADS1220: hasta ~10 MHz según datasheet.
 #define ADS1220_SPI_FREQ 4000000UL
 
+// Reset lento por bit-bang. Necesario porque los pines del ESP flotan durante
+// el arranque y pueden meter relojes espurios en el ADS1220 (no hay pull-up
+// externo en /CS), dejando su interfaz SPI desincronizada. Un RESET a baja
+// velocidad la recupera antes de pasar al SPI hardware.
+static void slowReset() {
+  pinMode(PIN_ADS1220_CS, OUTPUT);
+  digitalWrite(PIN_ADS1220_CS, HIGH);
+  pinMode(PIN_SPI_SCK, OUTPUT);
+  digitalWrite(PIN_SPI_SCK, LOW);
+  pinMode(PIN_SPI_MOSI, OUTPUT);
+  digitalWrite(PIN_SPI_MOSI, LOW);
+  delay(2);
+
+  digitalWrite(PIN_ADS1220_CS, LOW);
+  delayMicroseconds(5);
+  for (int i = 7; i >= 0; i--) {
+    digitalWrite(PIN_SPI_MOSI, (0x06 >> i) & 1); // comando RESET
+    delayMicroseconds(5);
+    digitalWrite(PIN_SPI_SCK, HIGH);
+    delayMicroseconds(5);
+    digitalWrite(PIN_SPI_SCK, LOW);
+    delayMicroseconds(5);
+  }
+  digitalWrite(PIN_ADS1220_CS, HIGH);
+  delay(10);
+}
+
 bool Ads1220Source::begin() {
+  slowReset();
   SPI.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, PIN_ADS1220_CS);
   pinMode(PIN_ADS1220_DRDY, INPUT_PULLUP);
   digitalWrite(PIN_ADS1220_CS, HIGH);

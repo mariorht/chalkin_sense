@@ -95,9 +95,11 @@ void loop() {
   static uint32_t lastSampleCount = 0;
   if (millis() - lastPrint >= 1000) {
     lastPrint = millis();
-    Log.printf("raw=%ld kg=%.2f muestras=%lu drdy=%lu\n",
+    Log.printf("raw=%ld kg=%.2f muestras=%lu drdy=%lu ble_conn=%d ble_sub=%d ble_frames=%lu\n",
                   (long)g_lastRaw, g_cal.toKg(g_lastRaw),
-                  (unsigned long)g_sampleCount, (unsigned long)g_drdySeen);
+                  (unsigned long)g_sampleCount, (unsigned long)g_drdySeen,
+                  g_ble.clientConnected() ? 1 : 0, g_ble.isSubscribed() ? 1 : 0,
+                  (unsigned long)g_ble.framesSent());
     if (g_sampleCount == lastSampleCount && g_sampleCount != 0) {
       Log.println("ADS1220 watchdog: sin datos, reenviando START");
       g_source.restart();

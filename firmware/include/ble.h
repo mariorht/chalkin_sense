@@ -34,6 +34,8 @@ public:
   void update();                    // drena el buffer y notifica (llamar en loop)
   void pushSample(float kg, uint32_t tsMs); // desde la tarea de muestreo
   bool clientConnected() const { return connected_; }
+  uint32_t framesSent() const { return framesSent_; }
+  bool isSubscribed() const { return subscribed_; }
   uint32_t droppedSamples() const { return drops_; }
 
   void onConnect();
@@ -56,6 +58,7 @@ private:
   uint32_t lastFlushMs_ = 0;
   uint16_t seq_ = 0;
   uint32_t drops_ = 0;
+  uint32_t framesSent_ = 0;
   bool connected_ = false;
   bool subscribed_ = false;
 };
