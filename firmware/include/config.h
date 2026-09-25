@@ -4,7 +4,7 @@
 
 // --- Versión ---
 #ifndef CHALKIN_SENSE_VERSION
-#define CHALKIN_SENSE_VERSION "0.2.0"
+#define CHALKIN_SENSE_VERSION "1.0.0"
 #endif
 
 // --- Pines ---

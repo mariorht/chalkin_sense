@@ -78,9 +78,6 @@ void setup() {
 #endif
 
   g_source.begin();
-#ifndef CHALKIN_SIM
-  g_source.debugInfo();
-#endif
   g_ble.begin(&g_ctx);
 
   xTaskCreate(samplerTask, "sampler", 4096, nullptr, 2, nullptr);
@@ -90,22 +87,16 @@ void setup() {
 void loop() {
   g_ble.update();
 #ifndef CHALKIN_SIM
-  // Diagnóstico en modo REAL: imprime raw/kg/muestras/pulsos DRDY cada segundo.
-  static uint32_t lastPrint = 0;
+  // Vigilante silencioso: si el ADS1220 deja de entregar muestras, relanza la
+  // conversión. Sin logs de diagnóstico en la versión de release.
+  static uint32_t lastCheck = 0;
   static uint32_t lastSampleCount = 0;
-  if (millis() - lastPrint >= 1000) {
-    lastPrint = millis();
-    Log.printf("raw=%ld kg=%.2f muestras=%lu drdy=%lu ble_conn=%d ble_sub=%d ble_frames=%lu\n",
-                  (long)g_lastRaw, g_cal.toKg(g_lastRaw),
-                  (unsigned long)g_sampleCount, (unsigned long)g_drdySeen,
-                  g_ble.clientConnected() ? 1 : 0, g_ble.isSubscribed() ? 1 : 0,
-                  (unsigned long)g_ble.framesSent());
+  if (millis() - lastCheck >= 1000) {
+    lastCheck = millis();
     if (g_sampleCount == lastSampleCount && g_sampleCount != 0) {
-      Log.println("ADS1220 watchdog: sin datos, reenviando START");
       g_source.restart();
     }
     lastSampleCount = g_sampleCount;
-    g_source.debugInfo();
   }
 #endif
   delay(1);

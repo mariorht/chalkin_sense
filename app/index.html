@@ -22,7 +22,6 @@
   .grid { display:grid; grid-template-columns:1fr 260px; gap:16px; margin-top:12px; }
   @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
   canvas { width:100%; height:320px; background:#000; border:1px solid #333; border-radius:6px; }
-  #big { font-size:48px; font-weight:700; text-align:center; }
   .metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
   .metric { background:#1c1c1c; border:1px solid #333; border-radius:6px; padding:8px 12px; }
   .metric b { font-size:22px; display:block; }
@@ -56,6 +55,13 @@
       <div class="metric"><span>RFD (máx)</span><b id="rfd">0.0 kg/s</b></div>
       <div class="metric"><span>TUT</span><b id="tut">0.0 s</b></div>
     </div>
+    <div class="metrics">
+      <div class="metric"><span>Media (ventana)</span><b id="mean">0.0 kg</b></div>
+      <div class="metric"><span>Muestreo</span><b id="rate">— Hz</b></div>
+      <div class="metric"><span>Paquetes perdidos</span><b id="lost">0</b></div>
+      <div class="metric"><span>Último pull</span><b id="lastpull">— s</b></div>
+    </div>
+    <div class="hint" id="calinfo">Calibración: — (pulsa «Ver calibración»)</div>
     <div class="calrow">
       <label for="calWeight">Peso patrón (kg):</label>
       <input id="calWeight" type="number" min="0.1" step="0.1" value="10">
@@ -77,24 +83,29 @@
 </div>
 
 <script>
-const SERVICE = "8f3a2b1e-5c4a-4d6e-9f20-4a1b2c3d4e5f";
-const FORCE   = "8f3a2b1e-5c4a-4d6e-9f20-4a1b2c3d4e60";
-const CTRL    = "8f3a2b1e-5c4a-4d6e-9f20-4a1b2c3d4e61";
-
-const PULL_THR = 2.0; // kg, umbral para detectar pulls en el cliente
-const WINDOW_MS = 6000;
-
-let device = null, server = null, forceChar = null, ctrlChar = null;
-let samples = [];           // {t, kg} con t relativo al primer instante
-let seqSeen = new Map();    // seguidor de secuencias por reconnect
-let lastSeq = null;
-let lostPackets = 0;
-let rfdMax = 0, tutAcc = 0, pullActive = false, pullStart = null, pullRfd = 0, pullLastKg = null, pullLastT = null;
+// Aviso si el módulo del SDK no llega a cargar (p. ej. ruta mal servida).
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (window.__chalkinReady) return;
+    const el = document.getElementById('log');
+    if (!el) return;
+    const d = document.createElement('div');
+    d.textContent = '[error] El SDK no se cargó. Sirve la página desde la RAÍZ del repo ' +
+      '(python3 -m http.server 8000) y abre http://localhost:8000/app/, o comprueba que ' +
+      'existe el enlace app/sdk -> ../sdk.';
+    el.prepend(d);
+  }, 1500);
+});
+</script>
+<script type="module">
+import {
+  SenseClient,
+  SenseEvent,
+  PROTOCOL_VERSION,
+  WINDOW_MS,
+} from '../sdk/js/index.js';
 
 const $ = id => document.getElementById(id);
-
-// Diagnóstico al cargar (ayuda si Web Bluetooth no aparece disponible)
-log(`URL: ${location.href} · contexto seguro: ${window.isSecureContext} · Web Bluetooth: ${!!navigator.bluetooth}`);
 
 function log(msg) {
   const d = document.createElement("div");
@@ -108,141 +119,92 @@ function setStatus(s, on) {
   el.className = on ? "on" : "";
 }
 
+// Diagnóstico al cargar (ayuda si Web Bluetooth no aparece disponible)
+log(`SDK ${PROTOCOL_VERSION} · URL: ${location.href} · contexto seguro: ` +
+    `${window.isSecureContext} · Web Bluetooth: ${!!navigator.bluetooth}`);
+
+const client = new SenseClient();
+let lastKg = 0;
+let lastLost = 0;
+
+function resetClient() {
+  lastKg = 0; lastLost = 0;
+  $("cur").textContent = "0.0 kg"; $("peak").textContent = "0.0 kg";
+  $("rfd").textContent = "0.0 kg/s"; $("tut").textContent = "0.0 s";
+  $("mean").textContent = "0.0 kg"; $("rate").textContent = "— Hz";
+  $("lost").textContent = "0"; $("lastpull").textContent = "— s";
+}
+
 async function connect() {
-  if (!navigator.bluetooth) {
-    const why = !window.isSecureContext
-      ? "No es un contexto seguro. Abre la página como http://localhost:8080 (no file:// ni una IP)."
-      : "Web Bluetooth no está disponible en este navegador. Usa Chrome o Edge.";
-    log("ERROR: " + why);
-    return;
-  }
   try {
-    device = await navigator.bluetooth.requestDevice({
-      filters: [{ name: "ChalkinSense" }],
-      optionalServices: [SERVICE],
-    });
-    device.addEventListener("gattserverdisconnected", onDisconnected);
-    server = await device.gatt.connect();
-    const svc = await server.getPrimaryService(SERVICE);
-    forceChar = await svc.getCharacteristic(FORCE);
-    ctrlChar  = await svc.getCharacteristic(CTRL);
-    await ctrlChar.startNotifications();
-    await forceChar.startNotifications();
-    forceChar.addEventListener("characteristicvaluechanged", onForce);
-    ctrlChar.addEventListener("characteristicvaluechanged", onCtrl);
-    resetClient();
-    $("btnConnect").disabled = true;
-    $("btnDisconnect").disabled = false;
-    setStatus("Conectado", true);
-    log(`Conectado a ${device.name} · MTU ${server.mtu}`);
+    await client.connect();
   } catch (e) {
     log("ERROR: " + e.message);
   }
 }
 
 function disconnect() {
-  if (device && device.gatt.connected) device.gatt.disconnect();
-  onDisconnected();
+  client.disconnect();
 }
 
-function onDisconnected() {
-  device = null; server = null; forceChar = null; ctrlChar = null;
-  $("btnConnect").disabled = false;
-  $("btnDisconnect").disabled = true;
-  setStatus("Desconectado", false);
-  log("Desconectado");
-}
-
-function resetClient() {
-  samples = []; lastSeq = null; lostPackets = 0;
-  rfdMax = 0; tutAcc = 0; pullActive = false; pullStart = null; pullRfd = 0;
-  pullLastKg = null; pullLastT = null;
-  $("cur").textContent = "0.0 kg"; $("peak").textContent = "0.0 kg";
-  $("rfd").textContent = "0.0 kg/s"; $("tut").textContent = "0.0 s";
-}
-
-// ---------- Parsing del frame batched ----------
-function onForce(event) {
-  const dv = event.target.value;
-  if (dv.byteLength < 3) return;
-  const seq = dv.getUint16(0, true);
-  const count = dv.getUint8(2);
-  if (lastSeq !== null) {
-    const expected = (lastSeq + 1) & 0xFFFF;
-    if (seq !== expected) {
-      const lost = (seq - expected) & 0xFFFF;
-      lostPackets += lost;
-      log(`Paquetes perdidos: +${lost} (seq ${expected}->${seq})`);
-    }
+client.addEventListener(SenseEvent.STATUS, (e) => {
+  const { connected, name, mtu } = e.detail;
+  if (connected) {
+    resetClient();
+    $("btnConnect").disabled = true;
+    $("btnDisconnect").disabled = false;
+    setStatus("Conectado", true);
+    log(`Conectado a ${name} · MTU ${mtu ?? "?"}`);
+  } else {
+    $("btnConnect").disabled = false;
+    $("btnDisconnect").disabled = true;
+    setStatus("Desconectado", false);
+    log("Desconectado");
   }
-  lastSeq = seq;
+});
 
-  for (let i = 0; i < count; i++) {
-    const o = 3 + i * 8;
-    const ts = dv.getUint32(o, true);
-    const kg = dv.getFloat32(o + 4, true);
-    feedSample(ts, kg);
+client.addEventListener(SenseEvent.SAMPLE, (e) => {
+  lastKg = e.detail.kg;
+});
+
+client.addEventListener(SenseEvent.METRICS, (e) => {
+  const m = e.detail;
+  if (m.lostPackets > lastLost) {
+    log(`Paquetes perdidos: +${m.lostPackets - lastLost} (total ${m.lostPackets})`);
+    lastLost = m.lostPackets;
   }
-}
+  $("cur").textContent  = lastKg.toFixed(1) + " kg";
+  $("peak").textContent = m.peakKg.toFixed(1) + " kg";
+  $("rfd").textContent  = m.rfdKgS.toFixed(0) + " kg/s";
+  $("tut").textContent  = m.tutS.toFixed(1) + " s";
+  $("mean").textContent = m.meanKg.toFixed(1) + " kg";
+  $("rate").textContent = m.rateHz ? m.rateHz.toFixed(0) + " Hz" : "— Hz";
+  $("lost").textContent = String(m.lostPackets);
+});
 
-function feedSample(tsMs, kg) {
-  const first = samples.length ? samples[0].t : 0;
-  const t = samples.length ? (tsMs - first) : 0;
-  // El timestamp del dispositivo es monotónico; ajusta la base si reinicia.
-  if (samples.length && tsMs < samples[samples.length - 1].tsRaw) {
-    const shift = first + 1; // reinicio de contador: descarta base
-    samples = [];
-    samples.push({ t: 0, kg, tsRaw: tsMs });
-    return;
-  }
-  samples.push({ t, kg, tsRaw: tsMs });
+client.addEventListener(SenseEvent.PULL_END, (e) => {
+  const p = e.detail;
+  $("lastpull").textContent = p.durationS.toFixed(1) + " s";
+  log(`Pull: pico ${p.peakKg.toFixed(1)} kg · RFD ${p.rfdKgS.toFixed(0)} kg/s · ` +
+      `TUT ${p.tutS.toFixed(1)} s · ${p.durationS.toFixed(1)} s`);
+});
 
-  // Mantiene la ventana deslizante.
-  if (samples.length && samples[samples.length - 1].t > WINDOW_MS) {
-    const cutoff = samples[samples.length - 1].t - WINDOW_MS;
-    while (samples.length && samples[0].t < cutoff) samples.shift();
-  }
+client.addEventListener(SenseEvent.COMMAND, (e) => {
+  const text = e.detail.text;
+  const cal = text.match(/zero=(-?[\d.]+)\s+scale=(-?[\d.]+)/);
+  if (cal) $("calinfo").textContent = `Calibración: zero=${cal[1]} · scale=${cal[2]}`;
+  log("→ " + text);
+});
 
-  // Métricas del cliente (mismas reglas que el firmware).
-  if (kg > PULL_THR) {
-    if (!pullActive) {
-      pullActive = true; pullStart = t; pullRfd = 0;
-      pullLastKg = kg; pullLastT = t;
-    } else {
-      const dt = (t - pullLastT) / 1000;
-      if (t - pullStart <= 200 && dt > 0) {
-        const slope = (kg - pullLastKg) / dt;
-        if (slope > pullRfd) pullRfd = slope;
-      }
-      tutAcc = (t - pullStart) / 1000;
-      pullLastKg = kg; pullLastT = t;
-    }
-  } else if (pullActive && kg < 1.0) {
-    pullActive = false; pullStart = null; tutAcc = 0; pullRfd = 0;
-  }
-  if (pullRfd > rfdMax) rfdMax = pullRfd;
-
-  let peak = 0;
-  for (const s of samples) if (s.kg > peak) peak = s.kg;
-
-  $("cur").textContent  = kg.toFixed(1) + " kg";
-  $("peak").textContent = peak.toFixed(1) + " kg";
-  $("rfd").textContent  = (pullActive ? pullRfd : rfdMax).toFixed(0) + " kg/s";
-  $("tut").textContent  = tutAcc.toFixed(1) + " s";
-}
-
-// ---------- Comandos de control ----------
-function onCtrl(event) {
-  const dv = event.target.value;
-  const txt = new TextDecoder().decode(dv);
-  log("→ " + txt.trim());
-}
+client.addEventListener(SenseEvent.ERROR, (e) => {
+  log("ERROR: " + e.detail.error.message);
+});
 
 function sendCommand(cmd) {
-  if (!ctrlChar) { log("No conectado"); return; }
-  ctrlChar.writeValueWithResponse(new TextEncoder().encode(cmd + "\n"))
+  if (!client.isConnected) { log("No conectado"); return; }
+  client.sendCommand(cmd)
     .then(() => log("← " + cmd))
-    .catch(e => log("ERROR: " + e.message));
+    .catch(err => log("ERROR: " + err.message));
 }
 
 document.querySelectorAll("[data-cmd]").forEach(b => {
@@ -266,10 +228,13 @@ $("btnDisconnect").addEventListener("click", disconnect);
 $("btnCal").addEventListener("click", () => {
   const v = parseFloat($("calWeight").value);
   if (!(v > 0)) { log("ERROR: peso patrón inválido"); return; }
-  sendCommand("CAL " + v);
+  if (!client.isConnected) { log("No conectado"); return; }
+  client.calibrate(v)
+    .then(() => log(`← CAL ${v}`))
+    .catch(err => log("ERROR: " + err.message));
 });
 
-// ---------- Gráfica ----------
+// ---------- Gráfica (usa la ventana de muestras del SDK) ----------
 const canvas = $("chart");
 const ctx2 = canvas.getContext("2d");
 const W = canvas.width, H = canvas.height;
@@ -296,7 +261,8 @@ function draw() {
     ctx2.fillText(kg + " kg", x0 - 6, y + 4);
   }
 
-  // Datos
+  // Datos (ventana de 6 s que mantiene el SDK)
+  const samples = client.samples;
   if (samples.length > 1) {
     const tLast = samples[samples.length - 1].t;
     const xScale = (W - x0 - 8) / WINDOW_MS;
@@ -306,9 +272,9 @@ function draw() {
     ctx2.beginPath();
     let started = false;
     for (const s of samples) {
+      if (s.t < tLast - WINDOW_MS) continue;
       const x = x0 + (s.t - (tLast - WINDOW_MS)) * xScale;
       const y = yBottom - s.kg * yScale;
-      if (s.t < tLast - WINDOW_MS) continue;
       if (!started) { ctx2.moveTo(x, y); started = true; }
       else ctx2.lineTo(x, y);
     }
@@ -318,6 +284,7 @@ function draw() {
   requestAnimationFrame(draw);
 }
 draw();
+window.__chalkinReady = true;
 </script>
 </body>
 </html>

@@ -2,7 +2,9 @@
 
 Protocolo de comunicación Bluetooth Low Energy entre el Chalkin Sense y el cliente (app web / móvil).
 
-> Estado: borrador. Los UUIDs y el formato de datos se congelarán con la primera versión del firmware.
+> Estado: **congelado v1.0.0**. A partir de aquí los UUIDs y el formato de las
+> tramas no cambian sin subir de versión *major* del protocolo (`PROTOCOL_VERSION`
+> en `sdk/js/protocol.js`).
 
 ## Servicio
 

@@ -1,0 +1,11 @@
+{
+  "name": "chalkin-sense-sdk",
+  "version": "1.0.0",
+  "description": "SDK JavaScript del protocolo BLE de Chalkin Sense (ES module, sin dependencias).",
+  "type": "module",
+  "license": "GPL-3.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
