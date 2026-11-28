@@ -18,8 +18,10 @@ Esta versión corrige la disposición de la iteración anterior:
   el paso del cable.
 - La pestaña de la tapa lleva una **escotadura en el frente-izquierda** para que el cable de
   célula pase por delante de la PCB.
-- **Logo CHALKIN / SENSE** en la pared frontal, en relieve de 0,6 mm. La base se imprime con
-  el fondo en la cama, así que esa pared sale vertical y las letras se imprimen limpias.
+- **Nombre CHALKIN / SENSE** en la pared frontal, en relieve de 0,6 mm, con letras de 4,5 mm.
+  Al lado va **grabado el logo de la PCB** (el disco con la “C” de tiza): disco de Ø7,5 mm
+  rebajado 0,5 mm y la “C” a ras. La base se imprime con el fondo en la cama, así que esa
+  pared sale vertical y el texto y el grabado se imprimen limpios.
 
 Sustituye a la v2, que se descartó.
 
@@ -27,7 +29,7 @@ Sustituye a la v2, que se descartó.
 
 | Archivo | Qué es |
 |---|---|
-| `chalkin_mini_base.stl` | Base/carcasa con el logo CHALKIN / SENSE. **Ya orientada** (fondo en la cama). |
+| `chalkin_mini_base.stl` | Base/carcasa con el nombre y el logo grabado. **Ya orientada** (fondo en la cama). |
 | `chalkin_mini_lid.stl` | Tapa. **Ya orientada** (exterior en la cama, pestaña y postes arriba). |
 | `chalkin_mini_cradle.stl` | Cuna de la célula. **Ya orientada** (placa en la cama, pestañas arriba). |
 | `chalkin_mini_enclosure.step` | Las 3 piezas impresas montadas. |
@@ -62,7 +64,8 @@ Mirando la caja desde arriba, con la célula debajo:
 - **J2 (batería)**: fondo-derecha, cerca de la zona de batería.
 - **Cable de célula**: ventana de 12 × 10,3 mm en el suelo, **frente-izquierda**.
 - **Célula**: cuerpo real + cáncamos; el cable sale por el pasacables **izquierdo**.
-- **Logo**: pared **frontal**, “CHALKIN” sobre “SENSE”, en relieve de 0,6 mm.
+- **Logo**: pared **frontal**: el nombre “CHALKIN” sobre “SENSE” en relieve de 0,6 mm y, a su
+  izquierda, el logo de la PCB grabado (disco Ø7,5 mm rebajado 0,5 mm).
 - **Batería**: zona abierta en el centro, sin reborde.
 
 ## Dimensiones
@@ -76,8 +79,10 @@ Mirando la caja desde arriba, con la célula debajo:
   Sin nervio de centrado: se quitó el `Cell rib`.
 - **Célula**: 50,8 × 76,2 × 19,05 mm; cuerpo real del STEP; los dos cáncamos están
   desplazados 1,3 mm hacia fuera para que las pestañas de 3 mm entren entre célula y arandela.
-- **Logo**: dos líneas de 6 mm de altura, centradas en la cara plana frontal (52 mm entre los
-  radios R8), en relieve de 0,6 mm.
+- **Logo**: nombre en dos líneas de 4,5 mm de altura, centradas en la cara plana frontal
+  (52 mm entre los radios R8), en relieve de 0,6 mm. A su izquierda, el **logo de la PCB**:
+  disco de Ø7,5 mm grabado 0,5 mm de profundidad y la “C” de tiza a ras de la pared. La
+  geometría de la “C” sale del polígono del footprint `LOGO_user` de la PCB mini.
 
 ## Cable de la célula
 
@@ -149,9 +154,10 @@ comprobar interferencias es el normal de un tornillo autotaladrante.
 ![Despiece](exploded.png)
 
 De arriba a abajo: 3 × **M2.5×16**, **tapa**, **PCB**, **batería** de referencia, **base**
-(con el logo), **cuna**, **célula** con sus dos cáncamos y 3 × **M3×8**. El cable de célula
-se omite en el render para no tapar la PCB. El despiece está hecho moviendo los cuerpos en
-el historial del `.sc`; el render está guardado en `exploded.png`.
+(con el nombre y el logo), **cuna**, **célula** con sus dos cáncamos y, debajo, 3 × **M3×8**.
+La célula va separada de la cuna para que se vea. El cable de célula se omite en el render
+para no tapar la PCB. El despiece está hecho moviendo los cuerpos en el historial del `.sc`;
+el render está guardado en `exploded.png`.
 
 ## Materiales del render
 
@@ -173,9 +179,11 @@ el historial del `.sc`; el render está guardado en `exploded.png`.
   Si salen con flecos, lima suave.
 - La tapa lleva una **escotadura en la pestaña del frente-izquierda** para el cable; no
   necesita soportes.
-- El logo **CHALKIN / SENSE** va en la pared frontal, en relieve de 0,6 mm. Como la base se
+- El **nombre CHALKIN / SENSE** va en la pared frontal, en relieve de 0,6 mm. Como la base se
   imprime con el fondo en la cama, esa pared queda vertical y las letras no necesitan
   soportes; el texto se extruye 0,8 mm desde 0,2 mm dentro de la pared para que funda bien.
+- El **logo** va grabado en la misma pared: un disco de Ø7,5 mm rebajado 0,5 mm deja la “C”
+  a ras. La pared mide 2,2 mm, así que quedan 1,7 mm de material. Tampoco necesita soportes.
 - No hay reborde de bandeja de batería: el suelo queda plano y solo tiene las dos guías
   del cable y los apoyos de la PCB.
 
@@ -191,8 +199,9 @@ el historial del `.sc`; el render está guardado en `exploded.png`.
   los taladros Ø13,2 sobre los cáncamos y apoya en la cara superior de la célula.
 - Célula/cuna: contacto cuerpo-placa y cáncamo-pestaña; sin solapes. El cable de célula pasa
   con 0,65 mm a la base y 1,15 mm a la tapa, y sin solapes con la PCB.
-- Logo CHALKIN / SENSE: unido a la base, relieve de 0,6 mm; la base sigue siendo un solo
-  cuerpo cerrado y el STL se puede imprimir con el fondo en la cama.
+- Logo: nombre en relieve de 0,6 mm (4,5 mm de alto) y disco de Ø7,5 mm grabado 0,5 mm con
+  la “C” a ras; la base sigue siendo un solo cuerpo cerrado, manifold, y el STL se puede
+  imprimir con el fondo en la cama.
 - Cada pieza impresa es un sólido cerrado; el STL de la base se comprobó y se corrigieron
   tres cosas: una unión no-manifold de las guías de cable, la ventana del cable (que antes
   llegaba al borde exterior y dejaba una muesca rara) y el reborde extruido de la bandeja,
