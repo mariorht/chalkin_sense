@@ -1,0 +1,163 @@
+# Caja Chalkin Sense Mini — v3 (2026-11-28)
+
+Conjunto imprimible de 3 piezas para la **PCB mini rev1.0** y la **célula YZC-516C**.
+Esta versión corrige la disposición de la iteración anterior:
+
+- **PCB girada 180° y desplazada al fondo** de la caja. El interruptor queda junto a la
+  pared trasera, con una ventana de dedo de 6,6 mm de profundidad, y **X1 queda a la
+  izquierda, al lado de la salida del cable de la célula**.
+- **Salida del cable de célula al frente-izquierda**, justo debajo de X1: recorrido corto
+  (~30 mm) en vez de cruzar toda la caja.
+- **Más altura de batería**: 6,5 mm libres (antes 5,5), en una zona abierta de 32 × 23 mm.
+  Se quitó el reborde extruido que sobraba.
+- **Paso dedicado para el cable de batería**: dos guías en el suelo hasta J2.
+- La PCB ya **no queda atrapada**: los postes que la sujetan van en la tapa y salen con
+  ella, así que se puede levantar para cambiar la batería.
+
+Sustituye a la v2, que se descartó.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `chalkin_mini_base.stl` | Base/carcasa. **Ya orientada** (fondo en la cama). |
+| `chalkin_mini_lid.stl` | Tapa. **Ya orientada** (exterior en la cama, pestaña y postes arriba). |
+| `chalkin_mini_cradle.stl` | Cuna de la célula. **Ya orientada** (placa en la cama, pestañas arriba). |
+| `chalkin_mini_enclosure.step` | Las 3 piezas impresas montadas. |
+| `chalkin_mini_assembly.step` | Conjunto completo: 3 piezas + **PCB real** + 6 tornillos + batería y cable de célula de referencia. |
+| `chalkin_mini_caja.sc` | Fuente paramétrica en SolidCraft. Incluye PCB, tornillos, batería y cable, y el historial del despiece. |
+| `exploded.png` | Render del despiece. |
+| `preview_*.png` | Vistas de los STL ya orientados para imprimir. |
+
+Los STL llevan la cara de impresión en Z=0 y están centrados en XY. Los tornillos, la
+batería y el cable son **referencia**: no salen en los STL ni en `chalkin_mini_enclosure.step`.
+
+## Disposición
+
+Mirando la caja desde arriba, con la célula debajo:
+
+```
+              fondo (+Y)
+        ┌──────────────────┐
+        │   [interruptor]  │  ventana de dedo 12×8 en la pared trasera
+        │            [J2]  │  conector batería, fondo-derecha
+        │ [X1]             │  conector célula, frente-izquierda
+        │  cable ↖         │  el cable entra por la ventana del suelo
+        │        [PCB]     │
+        └──────────────────┘
+              frente (−Y)
+```
+
+- **USB-C**: pared **derecha**.
+- **Interruptor**: pared **trasera**, ventana de dedo 12 × 8 mm, bisel exterior.
+- **X1 (célula)**: frente-izquierda, pegado a la salida del cable de la célula.
+- **J2 (batería)**: fondo-derecha, cerca de la bandeja.
+- **Cable de célula**: ventana de 12 × 9 mm en el suelo, **frente-izquierda**.
+- **Batería**: zona abierta en el centro, sin reborde.
+
+## Dimensiones
+
+- **Base**: 68 × 58 × 17 mm (Z=3 a Z=20). Pared 2,2 mm, suelo 2,0 mm.
+- **Tapa**: 68 × 58 × 2,2 mm; pestaña de 3,8 mm y **3 postes de PCB** de 6,95 mm.
+  Total sobre la célula: **22,2 mm** (41,25 mm con la célula).
+- **PCB**: 59,5 × 34 × 1,6 mm, a Z=11,5–13,0, **girada 180°** y centrada en Y=+3.
+- **Batería**: zona abierta de 32 × 23 mm, **6,5 mm** de altura libre; referencia 30 × 20 × 6 mm.
+- **Cuna**: placa 68 × 58 × 3 mm; pestañas de 24 × 22 × 3 mm, taladro Ø13,2 a Z=−9,5.
+  Sin nervio de centrado: se quitó el `Cell rib`.
+
+## Cable de la célula
+
+1. Sale del **lado izquierdo de la célula**, por el pasacables a media altura.
+2. Baja por el hueco entre la célula y la pared izquierda, bajo el ala de la cuna.
+3. Sube por la **ventana de 12 × 9 mm del suelo en el frente-izquierda** (X = −31,8…−19,8;
+   Y = −22,5…−13,5; repetida en base y cuna). El borde izquierdo de la ventana queda a ras
+   de la cara **interior** de la pared, así que **no corta el borde exterior** de la caja:
+   es un agujero limpio en el suelo, con los 2,2 mm del pie de la pared intactos. El borde
+   inferior de la base lleva un chaflán de 1 mm. La ventana es ancha para que pase el
+   conector XH 4P girándolo.
+4. Dentro, en el canal delantero, se enchufa a **X1 desde delante**. No cruza la caja ni
+   pasa por debajo de la PCB más que el tramo corto del conector.
+
+El cable de batería sale por el **lado derecho** de la zona de batería (ya sin reborde),
+pasa entre las dos **guías** del suelo y sube a **J2** en el fondo-derecha.
+
+## Interruptor
+
+La ventana de la pared trasera es de **12 × 8 mm** con bisel exterior de 15,5 × 10 mm.
+Detrás hay un pod interior que llega a **0,4 mm del pulsador** del MSK12C02: se ve y se
+acciona con la yema del dedo, sin herramienta ni pieza extra. La PCB está desplazada al
+fondo para que el pod solo tenga 6,6 mm de profundidad.
+
+## Batería
+
+- La batería va **sobre el suelo** de la base, en una zona abierta de **32 × 23 mm** con
+  **6,5 mm** hasta la PCB. No hay reborde: se quitó el rectángulo extruido que sobraba.
+- La PCB, encima, la retiene; conviene poner una **espuma fina** entre batería y PCB para
+  que no se mueva. Las dos guías del suelo canalizan los cables hacia J2.
+- Referencia: **30 × 20 × 6 mm** (LiPo 1S, conector JST-PH). Una 402030 de 4 mm queda
+  holgada; una 502030 de 5 mm también.
+- **Máximo 30 × 20 × 6 mm**. Una 503040/603040 de 40 mm de largo no cabe.
+- Para cambiarla: quita la tapa (3 tornillos). Los postes salen con la tapa; la PCB queda
+  libre, se desenchufa J2 y se levanta.
+
+## Tornillería
+
+| Unión | Tornillo | Cant. |
+|---|---|---|
+| Tapa + PCB + base | **M2.5 × 16** avellanado 90°, autotaladrante | 3 |
+| Base + cuna | **M3 × 8** cabeza botón, autotaladrante | 3 |
+| Cáncamos | M12 × 1,75 existentes | 2 |
+
+Los 6 tornillos están modelados en el `.sc` y en el assembly para el despiece. No se
+imprimen. El piloto de la base es menor que el diámetro nominal: el solape que aparece al
+comprobar interferencias es el normal de un tornillo autotaladrante.
+
+## Montaje
+
+1. Cuna a la célula con los cáncamos M12 (pestaña de 3 mm entre célula y arandela).
+2. Cuna + base: 3 × M3×8 desde abajo.
+3. Batería sobre el suelo de la base; cables hacia la derecha, entre las guías.
+4. PCB sobre los 3 apoyos; enchufa J2 (batería) y X1 (célula). El cable de célula entra
+   por la ventana del frente-izquierda.
+5. Tapa: 3 × M2.5×16. Los postes de la tapa apoyan en la PCB; al desatornillar salen con
+   la tapa.
+
+**BOOT/EN**: sin agujeros en la tapa (a petición). Se quita la tapa y quedan accesibles.
+
+## Despiece
+
+![Despiece](exploded.png)
+
+De arriba a abajo: 3 × **M2.5×16**, **tapa**, **PCB**, **batería** de referencia, **base**,
+**cuna** y 3 × **M3×8**. El cable de célula se omite en el render para no tapar la PCB.
+El despiece está hecho moviendo los cuerpos en el historial del `.sc`; el render está
+guardado en `exploded.png`.
+
+## Impresión
+
+- PETG o PLA, boquilla 0,4 mm, capa 0,2 mm, 3 perímetros, 15–20 % de relleno.
+- **Sin soportes**. STL ya orientados:
+  - Base: fondo en la cama.
+  - Tapa: exterior en la cama; pestaña y postes hacia arriba (9,2 mm).
+  - Cuna: placa en la cama; pestañas arriba.
+- Brim recomendado en la cuna y en la base.
+- La ventana del interruptor deja un puente de 12 mm; la ventana del USB otro de 9,4 mm.
+  Si salen con flecos, lima suave.
+- No hay reborde de bandeja de batería: el suelo queda plano y solo tiene las dos guías
+  del cable y los apoyos de la PCB.
+
+## Verificación
+
+- Interferencias contra el STEP real de la PCB: **sin solapes**. Mínimos: 0,3 mm del
+  ESP32 al poste H3, 0,8 mm del USB a la pestaña, 1,1 mm de X1 a la tapa, 1,3 mm de J2 a
+  la tapa, 0,4 mm del interruptor a la pared interior.
+- PCB apoyada en las 3 torretas inferiores y sujeta por los 3 postes de la tapa
+  (0,04 mm de holgura sobre la cara superior).
+- Batería 30 × 20 × 6: 0,5 mm bajo la PCB, en la zona abierta de 32 × 23; sin reborde.
+- La cuna ya no lleva el `Cell rib` (nervio de centrado): se quitó. La cuna se centra con
+  los taladros Ø13,2 sobre los cáncamos y apoya en la cara superior de la célula.
+- Cada pieza impresa es un sólido cerrado; el STL de la base se comprobó y se corrigieron
+  tres cosas: una unión no-manifold de las guías de cable, la ventana del cable (que antes
+  llegaba al borde exterior y dejaba una muesca rara) y el reborde extruido de la bandeja,
+  que se quitó por innecesario. La ventana es ahora un agujero interior limpio y el borde
+  inferior tiene chaflán de 1 mm.
