@@ -13,6 +13,13 @@ Esta versión corrige la disposición de la iteración anterior:
 - **Paso dedicado para el cable de batería**: dos guías en el suelo hasta J2.
 - La PCB ya **no queda atrapada**: los postes que la sujetan van en la tapa y salen con
   ella, así que se puede levantar para cambiar la batería.
+- La **célula real** (cuerpo + cáncamos del STEP) está en el assembly y en el `.sc`, con los
+  cáncamos desplazados 1,3 mm hacia fuera para que entren las pestañas. Sirve para comprobar
+  el paso del cable.
+- La pestaña de la tapa lleva una **escotadura en el frente-izquierda** para que el cable de
+  célula pase por delante de la PCB.
+- **Logo CHALKIN / SENSE** en la pared frontal, en relieve de 0,6 mm. La base se imprime con
+  el fondo en la cama, así que esa pared sale vertical y las letras se imprimen limpias.
 
 Sustituye a la v2, que se descartó.
 
@@ -20,17 +27,18 @@ Sustituye a la v2, que se descartó.
 
 | Archivo | Qué es |
 |---|---|
-| `chalkin_mini_base.stl` | Base/carcasa. **Ya orientada** (fondo en la cama). |
+| `chalkin_mini_base.stl` | Base/carcasa con el logo CHALKIN / SENSE. **Ya orientada** (fondo en la cama). |
 | `chalkin_mini_lid.stl` | Tapa. **Ya orientada** (exterior en la cama, pestaña y postes arriba). |
 | `chalkin_mini_cradle.stl` | Cuna de la célula. **Ya orientada** (placa en la cama, pestañas arriba). |
 | `chalkin_mini_enclosure.step` | Las 3 piezas impresas montadas. |
-| `chalkin_mini_assembly.step` | Conjunto completo: 3 piezas + **PCB real** + 6 tornillos + batería y cable de célula de referencia. |
-| `chalkin_mini_caja.sc` | Fuente paramétrica en SolidCraft. Incluye PCB, tornillos, batería y cable, y el historial del despiece. |
-| `exploded.png` | Render del despiece. |
+| `chalkin_mini_assembly.step` | Conjunto completo: 3 piezas + **PCB real** + **célula real** + 6 tornillos + batería y cable de referencia. |
+| `chalkin_mini_caja.sc` | Fuente paramétrica en SolidCraft. Incluye PCB, célula, tornillos, batería, cable, materiales y el historial del despiece. |
+| `exploded.png` | Render del despiece con materiales. |
 | `preview_*.png` | Vistas de los STL ya orientados para imprimir. |
 
-Los STL llevan la cara de impresión en Z=0 y están centrados en XY. Los tornillos, la
-batería y el cable son **referencia**: no salen en los STL ni en `chalkin_mini_enclosure.step`.
+Los STL llevan la cara de impresión en Z=0 y están centrados en XY. La célula, los tornillos,
+la batería y el cable son **referencia**: no salen en los STL ni en `chalkin_mini_enclosure.step`.
+La célula sale de `../loadcell_YZC516C.step`.
 
 ## Disposición
 
@@ -51,8 +59,10 @@ Mirando la caja desde arriba, con la célula debajo:
 - **USB-C**: pared **derecha**.
 - **Interruptor**: pared **trasera**, ventana de dedo 12 × 8 mm, bisel exterior.
 - **X1 (célula)**: frente-izquierda, pegado a la salida del cable de la célula.
-- **J2 (batería)**: fondo-derecha, cerca de la bandeja.
-- **Cable de célula**: ventana de 12 × 9 mm en el suelo, **frente-izquierda**.
+- **J2 (batería)**: fondo-derecha, cerca de la zona de batería.
+- **Cable de célula**: ventana de 12 × 10,3 mm en el suelo, **frente-izquierda**.
+- **Célula**: cuerpo real + cáncamos; el cable sale por el pasacables **izquierdo**.
+- **Logo**: pared **frontal**, “CHALKIN” sobre “SENSE”, en relieve de 0,6 mm.
 - **Batería**: zona abierta en el centro, sin reborde.
 
 ## Dimensiones
@@ -64,19 +74,28 @@ Mirando la caja desde arriba, con la célula debajo:
 - **Batería**: zona abierta de 32 × 23 mm, **6,5 mm** de altura libre; referencia 30 × 20 × 6 mm.
 - **Cuna**: placa 68 × 58 × 3 mm; pestañas de 24 × 22 × 3 mm, taladro Ø13,2 a Z=−9,5.
   Sin nervio de centrado: se quitó el `Cell rib`.
+- **Célula**: 50,8 × 76,2 × 19,05 mm; cuerpo real del STEP; los dos cáncamos están
+  desplazados 1,3 mm hacia fuera para que las pestañas de 3 mm entren entre célula y arandela.
+- **Logo**: dos líneas de 6 mm de altura, centradas en la cara plana frontal (52 mm entre los
+  radios R8), en relieve de 0,6 mm.
 
 ## Cable de la célula
 
 1. Sale del **lado izquierdo de la célula**, por el pasacables a media altura.
 2. Baja por el hueco entre la célula y la pared izquierda, bajo el ala de la cuna.
-3. Sube por la **ventana de 12 × 9 mm del suelo en el frente-izquierda** (X = −31,8…−19,8;
-   Y = −22,5…−13,5; repetida en base y cuna). El borde izquierdo de la ventana queda a ras
+3. Sube por la **ventana de 12 × 10,3 mm del suelo en el frente-izquierda** (X = −31,8…−19,8;
+   Y = −23,5…−13,2; repetida en base y cuna). El borde izquierdo de la ventana queda a ras
    de la cara **interior** de la pared, así que **no corta el borde exterior** de la caja:
    es un agujero limpio en el suelo, con los 2,2 mm del pie de la pared intactos. El borde
    inferior de la base lleva un chaflán de 1 mm. La ventana es ancha para que pase el
    conector XH 4P girándolo.
-4. Dentro, en el canal delantero, se enchufa a **X1 desde delante**. No cruza la caja ni
-   pasa por debajo de la PCB más que el tramo corto del conector.
+4. Dentro, el cable va **por delante de la PCB**, en el canal delantero, y se enchufa a
+   **X1 desde delante**. La pestaña de la tapa tiene una **escotadura en el frente-izquierda**
+   (X = −28…−8) para dejarlo pasar. No pasa por debajo de la PCB.
+
+Comprobado con la célula real: el cuerpo apoya en la cuna y los cáncamos aprisionan las
+pestañas; el cable pasa con **0,65 mm a la base** y **1,15 mm a la tapa**, sin solapes con
+la PCB.
 
 El cable de batería sale por el **lado derecho** de la zona de batería (ya sin reborde),
 pasa entre las dos **guías** del suelo y sube a **J2** en el fondo-derecha.
@@ -108,8 +127,9 @@ fondo para que el pod solo tenga 6,6 mm de profundidad.
 | Base + cuna | **M3 × 8** cabeza botón, autotaladrante | 3 |
 | Cáncamos | M12 × 1,75 existentes | 2 |
 
-Los 6 tornillos están modelados en el `.sc` y en el assembly para el despiece. No se
-imprimen. El piloto de la base es menor que el diámetro nominal: el solape que aparece al
+Los 6 tornillos y la célula están modelados en el `.sc` y en el assembly para el despiece;
+no se imprimen. En el assembly los cáncamos van 1,3 mm hacia fuera para que entren las
+pestañas. El piloto de la base es menor que el diámetro nominal: el solape que aparece al
 comprobar interferencias es el normal de un tornillo autotaladrante.
 
 ## Montaje
@@ -128,10 +148,18 @@ comprobar interferencias es el normal de un tornillo autotaladrante.
 
 ![Despiece](exploded.png)
 
-De arriba a abajo: 3 × **M2.5×16**, **tapa**, **PCB**, **batería** de referencia, **base**,
-**cuna** y 3 × **M3×8**. El cable de célula se omite en el render para no tapar la PCB.
-El despiece está hecho moviendo los cuerpos en el historial del `.sc`; el render está
-guardado en `exploded.png`.
+De arriba a abajo: 3 × **M2.5×16**, **tapa**, **PCB**, **batería** de referencia, **base**
+(con el logo), **cuna**, **célula** con sus dos cáncamos y 3 × **M3×8**. El cable de célula
+se omite en el render para no tapar la PCB. El despiece está hecho moviendo los cuerpos en
+el historial del `.sc`; el render está guardado en `exploded.png`.
+
+## Materiales del render
+
+- Base: gris oscuro (con el logo del mismo material); tapa: gris claro; cuna: naranja;
+  célula: azul; cáncamos y tornillos: acero; batería: azul; cable: negro. La PCB conserva
+  el verde del STEP.
+- Son materiales de apariencia del `.sc` y del render; no afectan a los STL ni al STEP de
+  las piezas impresas.
 
 ## Impresión
 
@@ -143,6 +171,11 @@ guardado en `exploded.png`.
 - Brim recomendado en la cuna y en la base.
 - La ventana del interruptor deja un puente de 12 mm; la ventana del USB otro de 9,4 mm.
   Si salen con flecos, lima suave.
+- La tapa lleva una **escotadura en la pestaña del frente-izquierda** para el cable; no
+  necesita soportes.
+- El logo **CHALKIN / SENSE** va en la pared frontal, en relieve de 0,6 mm. Como la base se
+  imprime con el fondo en la cama, esa pared queda vertical y las letras no necesitan
+  soportes; el texto se extruye 0,8 mm desde 0,2 mm dentro de la pared para que funda bien.
 - No hay reborde de bandeja de batería: el suelo queda plano y solo tiene las dos guías
   del cable y los apoyos de la PCB.
 
@@ -156,6 +189,10 @@ guardado en `exploded.png`.
 - Batería 30 × 20 × 6: 0,5 mm bajo la PCB, en la zona abierta de 32 × 23; sin reborde.
 - La cuna ya no lleva el `Cell rib` (nervio de centrado): se quitó. La cuna se centra con
   los taladros Ø13,2 sobre los cáncamos y apoya en la cara superior de la célula.
+- Célula/cuna: contacto cuerpo-placa y cáncamo-pestaña; sin solapes. El cable de célula pasa
+  con 0,65 mm a la base y 1,15 mm a la tapa, y sin solapes con la PCB.
+- Logo CHALKIN / SENSE: unido a la base, relieve de 0,6 mm; la base sigue siendo un solo
+  cuerpo cerrado y el STL se puede imprimir con el fondo en la cama.
 - Cada pieza impresa es un sólido cerrado; el STL de la base se comprobó y se corrigieron
   tres cosas: una unión no-manifold de las guías de cable, la ventana del cable (que antes
   llegaba al borde exterior y dejaba una muesca rara) y el reborde extruido de la bandeja,
