@@ -193,6 +193,28 @@ vea, y el clip se muestra sacado por delante para que no quede oculto bajo la ta
 de célula se omite en el render para no tapar la PCB. El despiece está hecho moviendo los
 cuerpos en el historial del `.sc`; el render está guardado en `exploded.png`.
 
+## Renders
+
+![Cerrado](render_cerrado.png)
+
+Cerrada, con la célula montada: botón, rejilla de LEDs y nombre en la pared frontal.
+
+![Sin tapa](render_sin_tapa.png)
+
+Sin tapa: la PCB montada en la base.
+
+![Sin tapa ni PCB](render_sin_tapa_sin_pcb.png)
+
+Sin tapa ni PCB: zona de batería, postes de la PCB y guías del cable.
+
+![Detalle del nombre](detalle_nombre.png)
+
+Detalle del nombre “C CHALKIN / SENSE” y del logo grabado en la pared frontal.
+
+![Detalle de la rejilla](detalle_rejilla.png)
+
+Detalle de la rejilla de LEDs: rombos pasantes de 2 mm.
+
 ## Materiales del render
 
 - Base: gris oscuro (con el logo del mismo material); tapa: gris claro; cuna: naranja;
