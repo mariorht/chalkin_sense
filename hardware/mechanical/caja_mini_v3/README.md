@@ -94,8 +94,10 @@ Mirando la caja desde arriba, con la célula debajo:
 - **Botón**: 11 × 6 × 1,8 mm, con canto redondeado de 0,6 mm; sobresale 1,0 mm de la tapa y
   se desliza 1,6 mm (recorrido del MSK12C02) en un rebaje de 13 × 6,4 × 0,8 mm.
   Su púa baja hasta 13,97 mm y abraza el pitorro (1,3 mm) con 0,25 mm por cada lado.
-- **Clip**: 8 × 6,5 × 0,7 mm, encaja a presión en el cuello del vástago (3,0 × 1,6 mm) por
-  debajo de la tapa; es más grande que la ranura, así que el botón no puede salir hacia arriba.
+- **Clip**: 8 × 6,5 × 0,65 mm, una brida plana con una ranura en U de 3,2 mm. Se coloca
+  alrededor del vástago y queda **entre la cara interior de la tapa y el puente de la
+  horquilla**; como es más grande que la ranura de la tapa, el botón no puede salir hacia
+  arriba. Se pone y se quita sin herramientas.
 - **Rejilla de LEDs**: 4 rombos de Ø2 mm sobre los dos LEDs derechos (X = 7,75…12,75;
   Y = −12…−7) y 2 sobre el LED trasero (X = 0,75…2,75; Y = 13,45…18,45). Barras de 1 mm,
   agujeros pasantes de 2 mm: se imprimen sin problema con boquilla de 0,4 mm.
@@ -128,16 +130,17 @@ El MSK12C02 es un deslizante lateral: el pitorro sale hacia la pared trasera y s
 deslizante** encima del interruptor:
 
 - El botón es una palanca de **11 × 6 mm** que sobresale 1,0 mm de la tapa. Por debajo lleva
-  un vástago con cuello y una **horquilla de dos púas** que baja hasta 13,97 mm y abraza el
-  pitorro por sus dos lados (1,3 mm de ancho, 0,25 mm de holgura por lado). Al deslizar el
-  botón, la púa empuja el pitorro en los dos sentidos.
-- El vástago pasa por una ranura de 6,4 × 2,6 mm; el cuello tiene 3,0 × 1,6 mm y 0,9 mm de
-  alto.
-- Un **clip impreso** de 8 × 6,5 × 0,7 mm se encaja a presión en ese cuello **por debajo de
-  la tapa**. Su hueco es 3,2 × 1,8 mm y la boca 2,6 mm: entra con un clic y no se suelta.
-  Como el clip es más grande que la ranura de la tapa, el botón no puede salir hacia arriba;
-  el recorrido vertical que le queda es 0,1 mm.
-- La tapa queda **limpia por fuera**: solo se ve el botón. El clip va oculto dentro.
+  un **vástago simple** de 3,0 × 1,6 mm y una **horquilla de dos púas** que baja hasta
+  13,97 mm y abraza el pitorro por sus dos lados (1,3 mm de ancho, 0,25 mm de holgura por
+  lado). Al deslizar el botón, la púa empuja el pitorro en los dos sentidos.
+- El vástago pasa por una ranura de 6,4 × 2,6 mm.
+- La retención es una **brida plana** de 8 × 6,5 × 0,65 mm con una ranura en U de 3,2 mm.
+  Se mete alrededor del vástago, por debajo de la tapa, y queda apoyada en el **puente de la
+  horquilla** (4,6 × 2,2 mm). La tapa la empuja hacia abajo y el puente hacia arriba: como la
+  brida es más grande que la ranura de la tapa, el botón no puede salir. Le quedan 0,1 mm de
+  juego vertical.
+- La tapa queda **limpia por fuera**: solo se ve el botón; la brida va oculta dentro y se
+  pone o se quita sin herramientas.
 
 ## Batería
 
@@ -171,8 +174,9 @@ comprobar interferencias es el normal de un tornillo autotaladrante.
 3. Batería sobre el suelo de la base; cables hacia la derecha, entre las guías.
 4. PCB sobre los 3 apoyos; enchufa J2 (batería) y X1 (célula). El cable de célula entra
    por la ventana del frente-izquierda.
-5. Botón: mételo en la ranura de la tapa desde arriba y **encaja el clip en el cuello por
-   debajo**, con un clic. Comprueba que desliza y que no sale.
+5. Botón: mételo en la ranura de la tapa desde arriba y **mete la brida alrededor del
+   vástago** por debajo de la tapa, apoyada en la horquilla. Comprueba que desliza y que no
+   sale.
 6. Tapa: 3 × M2.5×16. Los postes de la tapa apoyan en la PCB; al desatornillar salen con
    la tapa. La horquilla del botón abraza el pitorro al bajar la tapa.
 
@@ -205,7 +209,7 @@ cuerpos en el historial del `.sc`; el render está guardado en `exploded.png`.
   - Tapa: exterior en la cama; pestaña y postes hacia arriba (9,2 mm).
   - Cuna: placa en la cama; pestañas arriba.
   - Botón: palanca en la cama; vástago y púas hacia arriba (9,2 mm).
-  - Clip: plano en la cama (0,7 mm).
+  - Clip: plano en la cama (0,65 mm).
 - Brim recomendado en la cuna y en la base.
 - La ventana del USB deja un puente de 9,4 mm. Si sale con flecos, lima suave.
 - La tapa lleva una **escotadura en la pestaña del frente-izquierda** para el cable; no
@@ -229,8 +233,9 @@ cuerpos en el historial del `.sc`; el render está guardado en `exploded.png`.
   vertical; sin solapes con la carcasa del MSK12C02, con la tapa ni con la PCB.
 - Rejilla de LEDs: 6 rombos pasantes de 2 mm alineados con los tres LEDs (2+2 en el derecho,
   2 en el trasero); barras de 1 mm, sin solapes con nada.
-- Clip/tapa: el clip queda 0,1 mm por debajo de la cara interior de la tapa y es más grande
-  que la ranura (8 × 6,5 frente a 6,4 × 2,6), así que retiene el botón.
+- Clip/tapa: la brida queda entre la cara interior de la tapa y el puente de la horquilla,
+  con 0,05 mm por arriba y por abajo (0,1 mm de juego del botón). Es más grande que la ranura
+  (8 × 6,5 frente a 6,4 × 2,6), así que retiene el botón.
 - PCB apoyada en las 3 torretas inferiores y sujeta por los 3 postes de la tapa
   (0,04 mm de holgura sobre la cara superior).
 - Batería 30 × 20 × 6: 0,5 mm bajo la PCB, en la zona abierta de 32 × 23; sin reborde.
