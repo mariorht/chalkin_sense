@@ -20,6 +20,9 @@ Esta versión corrige la disposición de la iteración anterior:
   el paso del cable.
 - La pestaña de la tapa lleva una **escotadura en el frente-izquierda** para que el cable de
   célula pase por delante de la PCB.
+- **Rejilla de LEDs en la tapa**: sobre los tres LEDs hay una ventana de **rombos de 2 mm**
+  (paso 3 mm, barras de 1 mm) que deja ver los indicadores desde arriba sin abrir un agujero
+  grande. Es una rejilla en diagonal, no un corte cuadrado.
 - **Nombre CHALKIN / SENSE** en la pared frontal, en relieve de 0,6 mm, con letras de 4,5 mm.
   Al lado va **grabado el logo de la PCB** (el disco con la “C” de tiza): disco de Ø7,5 mm
   rebajado 0,5 mm y la “C” a ras. La base se imprime con el fondo en la cama, así que esa
@@ -88,11 +91,14 @@ Mirando la caja desde arriba, con la célula debajo:
   (52 mm entre los radios R8), en relieve de 0,6 mm. A su izquierda, el **logo de la PCB**:
   disco de Ø7,5 mm grabado 0,5 mm de profundidad y la “C” de tiza a ras de la pared. La
   geometría de la “C” sale del polígono del footprint `LOGO_user` de la PCB mini.
-- **Botón**: 13 × 6 × 1,8 mm, con chaflán de 0,6 mm; sobresale 1,0 mm de la tapa y se
-  desliza 1,6 mm (recorrido del MSK12C02) en un rebaje de 15 × 6,4 × 0,8 mm.
+- **Botón**: 11 × 6 × 1,8 mm, con canto redondeado de 0,6 mm; sobresale 1,0 mm de la tapa y
+  se desliza 1,6 mm (recorrido del MSK12C02) en un rebaje de 13 × 6,4 × 0,8 mm.
   Su púa baja hasta 13,97 mm y abraza el pitorro (1,3 mm) con 0,25 mm por cada lado.
 - **Clip**: 8 × 6,5 × 0,7 mm, encaja a presión en el cuello del vástago (3,0 × 1,6 mm) por
   debajo de la tapa; es más grande que la ranura, así que el botón no puede salir hacia arriba.
+- **Rejilla de LEDs**: 4 rombos de Ø2 mm sobre los dos LEDs derechos (X = 7,75…12,75;
+  Y = −12…−7) y 2 sobre el LED trasero (X = 0,75…2,75; Y = 13,45…18,45). Barras de 1 mm,
+  agujeros pasantes de 2 mm: se imprimen sin problema con boquilla de 0,4 mm.
 
 ## Cable de la célula
 
@@ -121,7 +127,7 @@ El MSK12C02 es un deslizante lateral: el pitorro sale hacia la pared trasera y s
 **1,6 mm en horizontal**. En vez de meter el dedo por una ventana, la tapa lleva un **botón
 deslizante** encima del interruptor:
 
-- El botón es una palanca de **13 × 6 mm** que sobresale 1,0 mm de la tapa. Por debajo lleva
+- El botón es una palanca de **11 × 6 mm** que sobresale 1,0 mm de la tapa. Por debajo lleva
   un vástago con cuello y una **horquilla de dos púas** que baja hasta 13,97 mm y abraza el
   pitorro por sus dos lados (1,3 mm de ancho, 0,25 mm de holgura por lado). Al deslizar el
   botón, la púa empuja el pitorro en los dos sentidos.
@@ -209,6 +215,8 @@ cuerpos en el historial del `.sc`; el render está guardado en `exploded.png`.
   soportes; el texto se extruye 0,8 mm desde 0,2 mm dentro de la pared para que funda bien.
 - El **logo** va grabado en la misma pared: un disco de Ø7,5 mm rebajado 0,5 mm deja la “C”
   a ras. La pared mide 2,2 mm, así que quedan 1,7 mm de material. Tampoco necesita soportes.
+- La **rejilla de LEDs** son rombos pasantes de 2 mm con barras de 1 mm; la tapa se imprime
+  con el exterior en la cama, así que los rombos salen en las primeras capas sin soportes.
 - No hay reborde de bandeja de batería: el suelo queda plano y solo tiene las dos guías
   del cable y los apoyos de la PCB.
 
@@ -219,6 +227,8 @@ cuerpos en el historial del `.sc`; el render está guardado en `exploded.png`.
   la tapa.
 - Botón/interruptor: la horquilla abraza el pitorro con 0,25 mm por lado y 0,1 mm de juego
   vertical; sin solapes con la carcasa del MSK12C02, con la tapa ni con la PCB.
+- Rejilla de LEDs: 6 rombos pasantes de 2 mm alineados con los tres LEDs (2+2 en el derecho,
+  2 en el trasero); barras de 1 mm, sin solapes con nada.
 - Clip/tapa: el clip queda 0,1 mm por debajo de la cara interior de la tapa y es más grande
   que la ranura (8 × 6,5 frente a 6,4 × 2,6), así que retiene el botón.
 - PCB apoyada en las 3 torretas inferiores y sujeta por los 3 postes de la tapa
