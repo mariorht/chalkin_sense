@@ -10,7 +10,7 @@ chalkin_sense.kicad_sch   # Esquemático (2 capas: digital + analógica)
 chalkin_sense.kicad_pcb   # PCB de 2 capas
 hardware/
 └── mechanical/           # Carcasa lateral y piezas impresas en 3D (STL / STEP)
-    ├── caja_mini_v3/     # Caja mini v3: PCB girada, cable de célula corto, batería 6,5 mm
+    ├── caja_mini_v3/     # Caja mini v3: PCB girada, cable de célula corto, batería 6,5 mm, botón deslizante
     ├── base caja.stl     # v1 (histórico)
     └── tapa caja.stl     # v1 (histórico)
 ```

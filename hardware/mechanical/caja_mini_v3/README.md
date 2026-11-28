@@ -1,11 +1,13 @@
 # Caja Chalkin Sense Mini — v3 (2026-11-28)
 
-Conjunto imprimible de 3 piezas para la **PCB mini rev1.0** y la **célula YZC-516C**.
+Conjunto imprimible de 5 piezas para la **PCB mini rev1.0** y la **célula YZC-516C**.
 Esta versión corrige la disposición de la iteración anterior:
 
-- **PCB girada 180° y desplazada al fondo** de la caja. El interruptor queda junto a la
-  pared trasera, con una ventana de dedo de 6,6 mm de profundidad, y **X1 queda a la
-  izquierda, al lado de la salida del cable de la célula**.
+- **PCB girada 180° y desplazada al fondo** de la caja, con **X1 a la izquierda, al lado de
+  la salida del cable de la célula**.
+- **Interruptor accionado por un botón deslizante en la tapa**: una pieza que abraza el
+  pitorro del MSK12C02 desde arriba y se desliza 1,6 mm; un clip impreso por debajo de la
+  tapa la retiene para que no pueda salir. Ya no hay ventana de dedo en la pared trasera.
 - **Salida del cable de célula al frente-izquierda**, justo debajo de X1: recorrido corto
   (~30 mm) en vez de cruzar toda la caja.
 - **Más altura de batería**: 6,5 mm libres (antes 5,5), en una zona abierta de 32 × 23 mm.
@@ -32,8 +34,10 @@ Sustituye a la v2, que se descartó.
 | `chalkin_mini_base.stl` | Base/carcasa con el nombre y el logo grabado. **Ya orientada** (fondo en la cama). |
 | `chalkin_mini_lid.stl` | Tapa. **Ya orientada** (exterior en la cama, pestaña y postes arriba). |
 | `chalkin_mini_cradle.stl` | Cuna de la célula. **Ya orientada** (placa en la cama, pestañas arriba). |
-| `chalkin_mini_enclosure.step` | Las 3 piezas impresas montadas. |
-| `chalkin_mini_assembly.step` | Conjunto completo: 3 piezas + **PCB real** + **célula real** + 6 tornillos + batería y cable de referencia. |
+| `chalkin_mini_slider.stl` | Botón deslizante del interruptor. **Ya orientada** (palanca en la cama, púas arriba). |
+| `chalkin_mini_clip.stl` | Clip de retención del botón, va debajo de la tapa. **Ya orientada** (plana). |
+| `chalkin_mini_enclosure.step` | Las 5 piezas impresas montadas. |
+| `chalkin_mini_assembly.step` | Conjunto completo: 5 piezas + **PCB real** + **célula real** + 6 tornillos + batería y cable de referencia. |
 | `chalkin_mini_caja.sc` | Fuente paramétrica en SolidCraft. Incluye PCB, célula, tornillos, batería, cable, materiales y el historial del despiece. |
 | `exploded.png` | Render del despiece con materiales. |
 | `preview_*.png` | Vistas de los STL ya orientados para imprimir. |
@@ -49,7 +53,7 @@ Mirando la caja desde arriba, con la célula debajo:
 ```
               fondo (+Y)
         ┌──────────────────┐
-        │   [interruptor]  │  ventana de dedo 12×8 en la pared trasera
+        │   [botón ⟷]      │  botón deslizante en la tapa
         │            [J2]  │  conector batería, fondo-derecha
         │ [X1]             │  conector célula, frente-izquierda
         │  cable ↖         │  el cable entra por la ventana del suelo
@@ -59,7 +63,8 @@ Mirando la caja desde arriba, con la célula debajo:
 ```
 
 - **USB-C**: pared **derecha**.
-- **Interruptor**: pared **trasera**, ventana de dedo 12 × 8 mm, bisel exterior.
+- **Interruptor**: **botón deslizante en la tapa** (fondo-derecha), sobre el MSK12C02; el
+  clip de retención va por debajo de la tapa. La pared trasera ya no lleva ventana.
 - **X1 (célula)**: frente-izquierda, pegado a la salida del cable de la célula.
 - **J2 (batería)**: fondo-derecha, cerca de la zona de batería.
 - **Cable de célula**: ventana de 12 × 10,3 mm en el suelo, **frente-izquierda**.
@@ -83,6 +88,11 @@ Mirando la caja desde arriba, con la célula debajo:
   (52 mm entre los radios R8), en relieve de 0,6 mm. A su izquierda, el **logo de la PCB**:
   disco de Ø7,5 mm grabado 0,5 mm de profundidad y la “C” de tiza a ras de la pared. La
   geometría de la “C” sale del polígono del footprint `LOGO_user` de la PCB mini.
+- **Botón**: 13 × 6 × 1,8 mm, con chaflán de 0,6 mm; sobresale 1,0 mm de la tapa y se
+  desliza 1,6 mm (recorrido del MSK12C02) en un rebaje de 15 × 6,4 × 0,8 mm.
+  Su púa baja hasta 13,97 mm y abraza el pitorro (1,3 mm) con 0,25 mm por cada lado.
+- **Clip**: 8 × 6,5 × 0,7 mm, encaja a presión en el cuello del vástago (3,0 × 1,6 mm) por
+  debajo de la tapa; es más grande que la ranura, así que el botón no puede salir hacia arriba.
 
 ## Cable de la célula
 
@@ -107,10 +117,21 @@ pasa entre las dos **guías** del suelo y sube a **J2** en el fondo-derecha.
 
 ## Interruptor
 
-La ventana de la pared trasera es de **12 × 8 mm** con bisel exterior de 15,5 × 10 mm.
-Detrás hay un pod interior que llega a **0,4 mm del pulsador** del MSK12C02: se ve y se
-acciona con la yema del dedo, sin herramienta ni pieza extra. La PCB está desplazada al
-fondo para que el pod solo tenga 6,6 mm de profundidad.
+El MSK12C02 es un deslizante lateral: el pitorro sale hacia la pared trasera y se mueve
+**1,6 mm en horizontal**. En vez de meter el dedo por una ventana, la tapa lleva un **botón
+deslizante** encima del interruptor:
+
+- El botón es una palanca de **13 × 6 mm** que sobresale 1,0 mm de la tapa. Por debajo lleva
+  un vástago con cuello y una **horquilla de dos púas** que baja hasta 13,97 mm y abraza el
+  pitorro por sus dos lados (1,3 mm de ancho, 0,25 mm de holgura por lado). Al deslizar el
+  botón, la púa empuja el pitorro en los dos sentidos.
+- El vástago pasa por una ranura de 6,4 × 2,6 mm; el cuello tiene 3,0 × 1,6 mm y 0,9 mm de
+  alto.
+- Un **clip impreso** de 8 × 6,5 × 0,7 mm se encaja a presión en ese cuello **por debajo de
+  la tapa**. Su hueco es 3,2 × 1,8 mm y la boca 2,6 mm: entra con un clic y no se suelta.
+  Como el clip es más grande que la ranura de la tapa, el botón no puede salir hacia arriba;
+  el recorrido vertical que le queda es 0,1 mm.
+- La tapa queda **limpia por fuera**: solo se ve el botón. El clip va oculto dentro.
 
 ## Batería
 
@@ -144,8 +165,10 @@ comprobar interferencias es el normal de un tornillo autotaladrante.
 3. Batería sobre el suelo de la base; cables hacia la derecha, entre las guías.
 4. PCB sobre los 3 apoyos; enchufa J2 (batería) y X1 (célula). El cable de célula entra
    por la ventana del frente-izquierda.
-5. Tapa: 3 × M2.5×16. Los postes de la tapa apoyan en la PCB; al desatornillar salen con
-   la tapa.
+5. Botón: mételo en la ranura de la tapa desde arriba y **encaja el clip en el cuello por
+   debajo**, con un clic. Comprueba que desliza y que no sale.
+6. Tapa: 3 × M2.5×16. Los postes de la tapa apoyan en la PCB; al desatornillar salen con
+   la tapa. La horquilla del botón abraza el pitorro al bajar la tapa.
 
 **BOOT/EN**: sin agujeros en la tapa (a petición). Se quita la tapa y quedan accesibles.
 
@@ -153,17 +176,18 @@ comprobar interferencias es el normal de un tornillo autotaladrante.
 
 ![Despiece](exploded.png)
 
-De arriba a abajo: 3 × **M2.5×16**, **tapa**, **PCB**, **batería** de referencia, **base**
-(con el nombre y el logo), **cuna**, **célula** con sus dos cáncamos y, debajo, 3 × **M3×8**.
-La célula va separada de la cuna para que se vea. El cable de célula se omite en el render
-para no tapar la PCB. El despiece está hecho moviendo los cuerpos en el historial del `.sc`;
-el render está guardado en `exploded.png`.
+De arriba a abajo: 3 × **M2.5×16**, **botón** deslizante, **tapa**, **clip** de retención,
+**PCB**, **batería** de referencia, **base** (con el nombre y el logo), **cuna**, **célula**
+con sus dos cáncamos y, debajo, 3 × **M3×8**. La célula va separada de la cuna para que se
+vea, y el clip se muestra sacado por delante para que no quede oculto bajo la tapa. El cable
+de célula se omite en el render para no tapar la PCB. El despiece está hecho moviendo los
+cuerpos en el historial del `.sc`; el render está guardado en `exploded.png`.
 
 ## Materiales del render
 
 - Base: gris oscuro (con el logo del mismo material); tapa: gris claro; cuna: naranja;
-  célula: azul; cáncamos y tornillos: acero; batería: azul; cable: negro. La PCB conserva
-  el verde del STEP.
+  **botón: naranja**; clip: gris oscuro; célula: azul; cáncamos y tornillos: acero; batería:
+  azul; cable: negro. La PCB conserva el verde del STEP.
 - Son materiales de apariencia del `.sc` y del render; no afectan a los STL ni al STEP de
   las piezas impresas.
 
@@ -174,9 +198,10 @@ el render está guardado en `exploded.png`.
   - Base: fondo en la cama.
   - Tapa: exterior en la cama; pestaña y postes hacia arriba (9,2 mm).
   - Cuna: placa en la cama; pestañas arriba.
+  - Botón: palanca en la cama; vástago y púas hacia arriba (9,2 mm).
+  - Clip: plano en la cama (0,7 mm).
 - Brim recomendado en la cuna y en la base.
-- La ventana del interruptor deja un puente de 12 mm; la ventana del USB otro de 9,4 mm.
-  Si salen con flecos, lima suave.
+- La ventana del USB deja un puente de 9,4 mm. Si sale con flecos, lima suave.
 - La tapa lleva una **escotadura en la pestaña del frente-izquierda** para el cable; no
   necesita soportes.
 - El **nombre CHALKIN / SENSE** va en la pared frontal, en relieve de 0,6 mm. Como la base se
@@ -191,7 +216,11 @@ el render está guardado en `exploded.png`.
 
 - Interferencias contra el STEP real de la PCB: **sin solapes**. Mínimos: 0,3 mm del
   ESP32 al poste H3, 0,8 mm del USB a la pestaña, 1,1 mm de X1 a la tapa, 1,3 mm de J2 a
-  la tapa, 0,4 mm del interruptor a la pared interior.
+  la tapa.
+- Botón/interruptor: la horquilla abraza el pitorro con 0,25 mm por lado y 0,1 mm de juego
+  vertical; sin solapes con la carcasa del MSK12C02, con la tapa ni con la PCB.
+- Clip/tapa: el clip queda 0,1 mm por debajo de la cara interior de la tapa y es más grande
+  que la ranura (8 × 6,5 frente a 6,4 × 2,6), así que retiene el botón.
 - PCB apoyada en las 3 torretas inferiores y sujeta por los 3 postes de la tapa
   (0,04 mm de holgura sobre la cara superior).
 - Batería 30 × 20 × 6: 0,5 mm bajo la PCB, en la zona abierta de 32 × 23; sin reborde.
