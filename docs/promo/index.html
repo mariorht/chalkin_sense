@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Chalkin Sense — promo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&display=swap');
+  html, body { margin: 0; height: 100%; background: #05070a; overflow: hidden; }
+  #out { display: block; width: 100vw; height: 100vh; }
+  #gl { display: none; }
+  #status {
+    position: fixed; left: 12px; bottom: 10px; color: #7f8b96;
+    font: 12px/1.4 'JetBrains Mono', monospace; white-space: pre; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <canvas id="out" width="1920" height="1080"></canvas>
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div id="status">loading…</div>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/node_modules/three/build/three.module.js",
+      "three/addons/": "/node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

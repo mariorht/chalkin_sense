@@ -1,0 +1,567 @@
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 1920, H = 1080;
+const DURATION = 30;
+const params = new URLSearchParams(location.search);
+const statusEl = document.getElementById('status');
+const out = document.getElementById('out');
+const octx = out.getContext('2d');
+
+// ---------- renderer ----------
+const glCanvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x05070a, 0.0016);
+
+const camera = new THREE.PerspectiveCamera(28, W / H, 1, 4000);
+
+// background sphere with a soft vertical gradient
+{
+  const c = document.createElement('canvas'); c.width = 8; c.height = 512;
+  const g = c.getContext('2d').createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, '#0b1219');
+  g.addColorStop(0.45, '#070b10');
+  g.addColorStop(1.0, '#030507');
+  const ctx = c.getContext('2d'); ctx.fillStyle = g; ctx.fillRect(0, 0, 8, 512);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 32, 32), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
+  scene.add(sky);
+}
+
+// floor grid
+{
+  const grid = new THREE.GridHelper(2400, 60, 0x1b2733, 0x121a22);
+  grid.position.y = -95;
+  grid.material.transparent = true; grid.material.opacity = 0.5;
+  scene.add(grid);
+}
+
+// environment + lights
+{
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.62;
+}
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.55); keyLight.position.set(120, 190, 140); scene.add(keyLight);
+const rimA = new THREE.DirectionalLight(0xff6a1a, 1.0); rimA.position.set(-160, 60, -120); scene.add(rimA);
+const rimB = new THREE.DirectionalLight(0x6f9fc4, 0.8); rimB.position.set(60, -40, 190); scene.add(rimB);
+scene.add(new THREE.HemisphereLight(0x2b3a4a, 0x05070a, 0.45));
+
+// post
+const composer = new EffectComposer(renderer);
+composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.35, 1.0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------- model ----------
+const device = new THREE.Group();
+device.rotation.x = -Math.PI / 2;
+device.position.y = -1;
+scene.add(device);
+
+const MAT = {
+  base: new THREE.MeshStandardMaterial({ color: 0x3f4448, roughness: 0.5, metalness: 0.25 }),
+  lid: new THREE.MeshStandardMaterial({ color: 0xa9aeb3, roughness: 0.56, metalness: 0.04 }),
+  cradle: new THREE.MeshStandardMaterial({ color: 0xe8761c, roughness: 0.48, metalness: 0.1 }),
+  cell: new THREE.MeshStandardMaterial({ color: 0x7fa6c6, roughness: 0.34, metalness: 0.55 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xaeb6be, roughness: 0.34, metalness: 0.85 }),
+  board: new THREE.MeshStandardMaterial({ color: 0x1d6b45, roughness: 0.55, metalness: 0.15 }),
+  comp: new THREE.MeshStandardMaterial({ color: 0x767e86, roughness: 0.5, metalness: 0.35 }),
+  battery: new THREE.MeshStandardMaterial({ color: 0x1b4276, roughness: 0.58, metalness: 0.1 }),
+};
+
+const ASSETS = [
+  ['base', 'base.stl', 'base'],
+  ['lid', 'lid.stl', 'lid'],
+  ['cradle', 'cradle.stl', 'cradle'],
+  ['slider', 'slider.stl', 'cradle'],
+  ['clip', 'clip.stl', 'base'],
+  ['cellbody', 'cellbody.stl', 'cell'],
+  ['eyebolts', 'eyebolts.stl', 'steel'],
+  ['board', 'board.stl', 'board'],
+  ['components', 'components.stl', 'comp'],
+  ['screwsM25', 'screws_m25.stl', 'steel'],
+  ['screwsM3', 'screws_m3.stl', 'steel'],
+];
+
+const P = {}; // name -> { holder, center }
+const loader = new STLLoader();
+
+async function loadAssets() {
+  let done = 0;
+  await Promise.all(ASSETS.map(async ([name, file, mat]) => {
+    const buf = await (await fetch('/assets/' + file)).arrayBuffer();
+    const geo = loader.parse(buf);
+    const mesh = new THREE.Mesh(geo, MAT[mat]);
+    const holder = new THREE.Group();
+    holder.name = name;
+    holder.add(mesh);
+    device.add(holder);
+    geo.computeBoundingBox();
+    const c = new THREE.Vector3();
+    geo.boundingBox.getCenter(c);
+    P[name] = { holder, center: c };
+    done++;
+    statusEl.textContent = `loading ${done}/${ASSETS.length}`;
+  }));
+
+  // battery reference (model coords)
+  const b = new THREE.Mesh(new THREE.BoxGeometry(30, 20, 6), MAT.battery);
+  b.position.set(0, 0, 8);
+  const bh = new THREE.Group(); bh.add(b); device.add(bh);
+  P.battery = { holder: bh, center: new THREE.Vector3(0, 0, 8) };
+
+  // LEDs on the PCB (model coords, just above the board)
+  const ledGeo = new THREE.SphereGeometry(0.85, 16, 12);
+  const ledPos = [[1.75, 17.46, 14.45], [8.75, -11, 14.45], [11.75, -11, 14.45]];
+  P.leds = { meshes: [], lights: [] };
+  ledPos.forEach((pos, i) => {
+    const m = new THREE.Mesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0x1e2bff, toneMapped: false }));
+    m.position.set(pos[0], pos[1], pos[2]);
+    P.board.holder.add(m); // moves with the board
+    const l = new THREE.PointLight(0x3a5bff, 0, 26, 2);
+    l.position.set(pos[0], pos[1], pos[2]);
+    P.board.holder.add(l);
+    P.leds.meshes.push(m); P.leds.lights.push(l);
+  });
+}
+
+// ---------- helpers ----------
+const D2R = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeOutBack = (x) => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpV = (a, b, t) => a.clone().lerp(b, t);
+
+// model -> world (device rotation + offset)
+const wpos = (x, y, z) => new THREE.Vector3(x, z - 1, -y);
+
+function screenOffset(azDeg, k) {
+  const az = azDeg * D2R;
+  return new THREE.Vector3(-Math.cos(az) * k, 0, Math.sin(az) * k);
+}
+
+function setCam(azDeg, elDeg, dist, target, fov = 28) {
+  const az = azDeg * D2R, el = elDeg * D2R;
+  const p = new THREE.Vector3(
+    target.x + dist * Math.cos(el) * Math.sin(az),
+    target.y + dist * Math.sin(el),
+    target.z + dist * Math.cos(el) * Math.cos(az)
+  );
+  camera.position.copy(p);
+  camera.lookAt(target);
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+}
+
+// explosion: 0 assembled .. 1 exploded
+const EXPLODE = {
+  base: 0, cradle: -26, cellbody: -55, eyebolts: -55,
+  battery: 16, board: 28, components: 28,
+  lid: 46, slider: 52, clip: 43, screwsM25: 60, screwsM3: -36,
+};
+
+function explodeAmount(t) {
+  if (t < 6.2) return 0;
+  if (t < 7.6) return easeOutBack((t - 6.2) / 1.4);
+  if (t < 14.25) return 1;
+  if (t < 15.1) return 1 - easeInOut((t - 14.25) / 0.85);
+  return 0;
+}
+
+function sliderAmount(t) {
+  // button travel in the lid, exaggerated a touch
+  if (t < 15.55 || t > 18.35) return 0;
+  const u = (t - 15.55) / 2.8;
+  return Math.sin(u * Math.PI * 2) * 1.9;
+}
+
+function updateParts(t) {
+  const e = explodeAmount(t);
+  for (const [name, off] of Object.entries(EXPLODE)) {
+    if (P[name]) P[name].holder.position.z = off * e;
+  }
+  const s = sliderAmount(t);
+  if (P.slider) P.slider.holder.position.x = s;
+  // LEDs
+  const on = (t > 11.4 && t < 18.2) || (t > 26.5 && t < 29.2);
+  let k = 0;
+  if (on) {
+    if (t > 11.4 && t < 14.8) {
+      k = 1;
+      // blink every led in sequence
+      P.leds.meshes.forEach((m, i) => {
+        const ph = (Math.sin((t - 11.4) * 6 - i * 1.6) + 1) / 2;
+        const v = 0.25 + 0.75 * Math.pow(ph, 3);
+        m.material.color.setRGB(0.35 * v, 0.7 * v, 3.4 * v);
+        P.leds.lights[i].intensity = 130 * v;
+      });
+      k = 1;
+    } else {
+      P.leds.meshes.forEach((m, i) => {
+        m.material.color.setRGB(0.4, 0.75, 3.4);
+        P.leds.lights[i].intensity = 120;
+      });
+    }
+  } else {
+    P.leds.meshes.forEach((m, i) => { m.material.color.setRGB(0.06, 0.08, 0.16); P.leds.lights[i].intensity = 0; });
+  }
+}
+
+// camera keyframes
+const K = [];
+function key(t, az, el, dist, target, fov = 28) { K.push({ t, az, el, dist, target: target.clone(), fov }); }
+
+const C0 = wpos(0, 0, 1); // device center
+key(0.0, 96, 20, 380, C0, 22);
+key(1.4, 104, 18, 370, C0, 22);
+key(2.6, 114, 15, 355, C0, 22);
+key(4.0, 126, 12, 345, C0, 22);
+key(6.2, 138, 16, 360, C0, 23);
+key(7.6, 62, 24, 560, wpos(0, 0, 4), 26);
+key(10.8, 44, 26, 540, wpos(0, 0, 4), 26);
+key(11.05, 24, 30, 120, wpos(0, 3, 12.4 + 28), 26); // PCB dive
+key(14.4, -8, 26, 105, wpos(4, 3, 12.4 + 28), 26);
+key(14.42, 70, 20, 470, C0, 22); // assembled snap
+key(15.35, 78, 19, 462, C0, 22);
+key(15.4, 146, 25, 258, wpos(0, 4, 16.5), 26); // button close-up
+key(16.0, 150, 23, 250, wpos(0, 4, 16.5), 26);
+key(18.35, 154, 21, 256, wpos(0, 4, 16.5), 26);
+key(18.4, 100, 16, 380, C0, 22);
+key(19.9, 100, 16, 360, C0, 22);
+key(21.4, 112, 13, 470, C0.clone().add(screenOffset(112, 62)).setY(8), 22);
+key(25.2, 122, 13, 455, C0.clone().add(screenOffset(122, 62)), 22);
+key(28.6, 146, 16, 430, C0.clone().add(screenOffset(146, 58)), 22);
+key(30.0, 152, 17, 424, C0.clone().add(screenOffset(152, 58)), 22);
+
+function cameraAt(t) {
+  if (t <= K[0].t) { const k = K[0]; setCam(k.az, k.el, k.dist, k.target, k.fov); return; }
+  for (let i = 0; i < K.length - 1; i++) {
+    const a = K[i], b = K[i + 1];
+    if (t >= a.t && t <= b.t) {
+      // hard cut if the gap before b is tiny (scene jump)
+      const u = smooth((t - a.t) / Math.max(1e-3, b.t - a.t));
+      setCam(lerp(a.az, b.az, u), lerp(a.el, b.el, u), lerp(a.dist, b.dist, u),
+        lerpV(a.target, b.target, u), lerp(a.fov, b.fov, u));
+      return;
+    }
+  }
+  const k = K[K.length - 1]; setCam(k.az, k.el, k.dist, k.target, k.fov);
+}
+
+// ---------- overlay ----------
+const ACCENT = '#ff6a1a';
+const WHITE = '#f2f6f8';
+const DIM = '#7d8b97';
+
+function fText(ctx, str, x, y, opt = {}) {
+  const { size = 40, font = 'Anton', weight = 400, color = WHITE, align = 'left', spacing = 0, alpha = 1 } = opt;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.font = `${weight} ${size}px ${font}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = spacing + 'px';
+  ctx.fillText(str, x, y);
+  ctx.restore();
+}
+
+function fMono(ctx, str, x, y, opt = {}) { fText(ctx, str, x, y, { font: '"JetBrains Mono"', weight: 400, size: 22, color: DIM, spacing: 2, ...opt }); }
+
+function line(ctx, x1, y1, x2, y2, color = 'rgba(255,255,255,0.18)', w = 1) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+
+function scrim(ctx, a, x1 = 980) {
+  if (a <= 0) return;
+  const g = ctx.createLinearGradient(0, 0, x1, 0);
+  g.addColorStop(0, `rgba(3,5,7,${0.88 * a})`);
+  g.addColorStop(0.55, `rgba(3,5,7,${0.62 * a})`);
+  g.addColorStop(1, 'rgba(3,5,7,0)');
+  ctx.save(); ctx.fillStyle = g; ctx.fillRect(0, 0, x1, H); ctx.restore();
+}
+
+function frameCorners(ctx, alpha) {
+  const m = 54, L = 34;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
+  [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, sx, sy]) => {
+    ctx.beginPath(); ctx.moveTo(x, y + sy * L); ctx.lineTo(x, y); ctx.lineTo(x + sx * L, y); ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function labelAt(ctx, worldVec, text, t0, t, opt = {}) {
+  const v = worldVec.clone().project(camera);
+  if (v.z > 1) return;
+  const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+  const a = clamp((t - t0) / 0.28);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  const dx = opt.dx ?? 46, dy = opt.dy ?? -40;
+  ctx.fillStyle = ACCENT;
+  ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+  line(ctx, x, y, x + dx, y + dy, 'rgba(255,106,26,0.7)', 1.5);
+  fMono(ctx, text, x + dx + (dx < 0 ? -12 : 10), y + dy + 7, { align: dx < 0 ? 'right' : 'left', color: WHITE, size: 20, spacing: 3 });
+  ctx.restore();
+}
+
+function partCenter(name) {
+  const p = P[name];
+  return wpos(p.center.x, p.center.y, p.center.z + p.holder.position.z);
+}
+
+// draw the whole overlay for time t
+function drawOverlay(ctx, t) {
+  ctx.save();
+  // subtle vignette
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  const hudAlpha = smooth((t - 1.5) / 0.5) * (1 - smooth((t - 29.3) / 0.7));
+  if (hudAlpha > 0) {
+    ctx.save(); ctx.globalAlpha = hudAlpha;
+    frameCorners(ctx, 1);
+    fMono(ctx, 'CHALKIN SENSE', 92, 82, { color: WHITE, size: 19, spacing: 4 });
+    fMono(ctx, 'HW v3 · 2026', W - 92, 82, { align: 'right', size: 19, spacing: 3 });
+    line(ctx, 92, 100, 92 + 210, 100, 'rgba(255,106,26,0.9)', 2);
+    ctx.restore();
+  }
+
+  // progress bar
+  const pa = 1 - smooth((t - 29.2) / 0.7);
+  if (pa > 0) {
+    ctx.save(); ctx.globalAlpha = 0.9 * pa;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(92, H - 74, W - 184, 2);
+    ctx.fillStyle = ACCENT; ctx.fillRect(92, H - 74, (W - 184) * clamp(t / DURATION), 2);
+    ctx.restore();
+  }
+
+  // phase label bottom-left
+  const phaseName = t < 1.5 ? '' : t < 6.2 ? '01 / HARDWARE' : t < 11.0 ? '02 / DESPIECE' : t < 14.6 ? '03 / SENSOR' : t < 15.5 ? '04 / MONTAJE' : t < 21.6 ? '05 / CONTROL' : t < 25.4 ? '06 / DATOS' : '07 / OPEN SOURCE';
+  if (phaseName) fMono(ctx, phaseName, 92, H - 92, { color: WHITE, size: 18, spacing: 3, alpha: pa });
+
+  // ---------- intro ----------
+  if (t < 1.9) {
+    const u = clamp(t / 0.5);
+    // glitch bars
+    if (t < 0.55) {
+      for (let i = 0; i < 9; i++) {
+        const y = (Math.sin(i * 12.9898 + t * 40) * 0.5 + 0.5) * H;
+        const h = 2 + (Math.sin(i * 7.13 + t * 60) * 0.5 + 0.5) * 18;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(255,106,26,0.55)' : 'rgba(255,255,255,0.20)';
+        ctx.fillRect(0, y, W * (0.2 + 0.8 * (Math.sin(i + t * 20) * 0.5 + 0.5)), h);
+      }
+    }
+    const a1 = smooth((t - 0.25) / 0.35) * (1 - smooth((t - 1.55) / 0.35));
+    if (a1 > 0) {
+      const s = lerp(1.22, 1, smooth((t - 0.25) / 0.5));
+      ctx.save(); ctx.fillStyle = `rgba(3,5,7,${0.62 * a1})`; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(W / 2, H / 2 - 40);
+      ctx.scale(s, s);
+      fText(ctx, 'CHALKIN', 0, 0, { size: 260, align: 'center', color: WHITE, alpha: a1, spacing: -2 });
+      fText(ctx, 'SENSE', 0, 250, { size: 260, align: 'center', color: ACCENT, alpha: a1, spacing: 8 });
+      ctx.restore();
+      fMono(ctx, 'DINAMÓMETRO BLE DE ESCALADA', W / 2, H / 2 + 330, { align: 'center', color: WHITE, size: 24, spacing: 10, alpha: a1 * 0.9 });
+    }
+  }
+
+  // ---------- hero stamps ----------
+  if (t > 2.2 && t < 6.2) {
+    const stamps = [[2.45, '200 KG'], [3.45, 'ADS1220 · 24 BIT'], [4.45, '175–330 SPS']];
+    stamps.forEach(([st, str], i) => {
+      const a = smooth((t - st) / 0.12) * (1 - smooth((t - st - 0.75) / 0.2));
+      if (a <= 0) return;
+      const s = lerp(1.12, 1, smooth((t - st) / 0.25));
+      ctx.save(); ctx.translate(140, 300 + i * 120); ctx.scale(s, s);
+      fText(ctx, str, 0, 0, { size: 92, color: i === 0 ? WHITE : ACCENT, alpha: a, spacing: 1 });
+      ctx.restore();
+      line(ctx, 140, 300 + i * 120 + 24, 140 + 420, 300 + i * 120 + 24, 'rgba(255,255,255,0.22)', 1);
+    });
+  }
+
+  // ---------- explosion labels ----------
+  if (t > 6.6 && t < 11.2) {
+    const a = smooth((t - 6.6) / 0.4) * (1 - smooth((t - 10.6) / 0.5));
+    if (a > 0) {
+      fText(ctx, '5 PIEZAS', 140, 230, { size: 120, color: WHITE, alpha: a, spacing: 2 });
+      fText(ctx, 'IMPRESAS', 140, 340, { size: 120, color: ACCENT, alpha: a, spacing: 2 });
+      ctx.save(); ctx.globalAlpha = a;
+      labelAt(ctx, partCenter('lid'), 'TAPA', 7.5, t, { dx: -120, dy: 60 });
+      labelAt(ctx, partCenter('board'), 'PCB', 7.8, t, { dx: 130, dy: 30 });
+      labelAt(ctx, partCenter('base'), 'BASE', 8.1, t, { dx: -135, dy: -20 });
+      labelAt(ctx, partCenter('cradle'), 'CUNA', 8.4, t, { dx: -125, dy: 45 });
+      labelAt(ctx, partCenter('cellbody'), 'CÉLULA', 8.7, t, { dx: 135, dy: 55 });
+      labelAt(ctx, partCenter('slider'), 'BOTÓN', 9.0, t, { dx: 110, dy: -55 });
+      ctx.restore();
+    }
+  }
+
+  // ---------- PCB ----------
+  if (t > 11.0 && t < 14.6) {
+    const a = smooth((t - 11.0) / 0.35) * (1 - smooth((t - 14.0) / 0.5));
+    scrim(ctx, a * 0.92, 860);
+    if (a > 0) {
+      const s = lerp(1.15, 1, smooth((t - 11.0) / 0.4));
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(140, 260); ctx.scale(s, s);
+      fText(ctx, '24 BIT', 0, 0, { size: 160, color: WHITE, spacing: 1 });
+      fText(ctx, 'ADS1220', 0, 90, { size: 90, color: ACCENT, spacing: 4 });
+      ctx.restore();
+      fMono(ctx, '175–330 SPS · BLE 5.0', 140, 470, { color: WHITE, size: 24, spacing: 4, alpha: a });
+    }
+  }
+
+  // ---------- button ----------
+  if (t > 15.55 && t < 18.4) {
+    const a = smooth((t - 15.55) / 0.3) * (1 - smooth((t - 17.95) / 0.4));
+    scrim(ctx, a, 760);
+    if (a > 0) {
+      fText(ctx, 'ON', 140, 250, { size: 130, color: WHITE, alpha: a });
+      fText(ctx, 'OFF', 140, 370, { size: 130, color: ACCENT, alpha: a });
+      fMono(ctx, 'INTERRUPTOR DESLIZANTE · 1,6 mm', 140, 430, { color: WHITE, size: 22, spacing: 3, alpha: a });
+      // arrows
+      const ph = Math.sin((t - 15.55) * 5) * 0.5 + 0.5;
+      fText(ctx, '◀', 470, 300 + ph * 8, { size: 46, color: WHITE, alpha: a * 0.8 });
+      fText(ctx, '▶', 540, 300 - ph * 8, { size: 46, color: WHITE, alpha: a * 0.8 });
+    }
+  }
+
+  // ---------- reassemble ----------
+  // ---------- specs ----------
+  if (t > 21.6 && t < 25.3) {
+    const sa = smooth((t - 21.6) / 0.5) * (1 - smooth((t - 24.8) / 0.5));
+    scrim(ctx, sa * 0.95, 1080);
+    const rows = [
+      ['CAJA', '68 × 58 × 22 mm'],
+      ['MATERIAL', 'PETG / PLA'],
+      ['PESO MÁX', '200 kg'],
+      ['BATERÍA', '500 mAh · USB-C'],
+      ['FIRMWARE', 'OPEN SOURCE'],
+    ];
+    rows.forEach(([k, v], i) => {
+      const a = smooth((t - 21.7 - i * 0.16) / 0.22) * (1 - smooth((t - 24.7) / 0.5));
+      if (a <= 0) return;
+      const y = 250 + i * 96;
+      ctx.save(); ctx.globalAlpha = a;
+      fMono(ctx, k, 150, y, { color: ACCENT, size: 20, spacing: 4 });
+      fText(ctx, v, 430, y + 8, { size: 46, color: WHITE, spacing: 1 });
+      line(ctx, 150, y + 26, W - 150, y + 26, 'rgba(255,255,255,0.12)', 1);
+      ctx.restore();
+    });
+  }
+
+  // ---------- final ----------
+  if (t > 25.4) {
+    const a = smooth((t - 25.6) / 0.5) * (1 - smooth((t - 29.2) / 0.6));
+    if (a > 0) {
+      scrim(ctx, a, 900);
+      const s2 = lerp(1.14, 1, smooth((t - 25.6) / 0.5));
+      ctx.save(); ctx.translate(132, 300); ctx.scale(s2, s2);
+      fText(ctx, 'CHALKIN', 0, 0, { size: 136, color: WHITE, alpha: a, spacing: 0 });
+      fText(ctx, 'SENSE', 0, 148, { size: 136, color: ACCENT, alpha: a, spacing: 10 });
+      ctx.restore();
+      fMono(ctx, 'github.com/mariorht/chalkin_sense', 136, 540, { color: WHITE, size: 22, spacing: 4, alpha: a * 0.85 });
+      fMono(ctx, 'DINAMÓMETRO BLE', 136, 580, { color: ACCENT, size: 18, spacing: 6, alpha: a * 0.85 });
+    }
+  }
+
+  // fades
+  if (t < 0.25) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 0.25})`; ctx.fillRect(0, 0, W, H); }
+  if (t > 29.4) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - 29.4) / 0.6)})`; ctx.fillRect(0, 0, W, H); }
+
+  // scanlines
+  ctx.save(); ctx.globalAlpha = 0.05;
+  for (let y = 0; y < H; y += 4) { ctx.fillStyle = '#000'; ctx.fillRect(0, y, W, 1); }
+  ctx.restore();
+}
+
+// ---------- frame ----------
+function renderAt(t) {
+  updateParts(t);
+  cameraAt(t);
+  composer.render();
+  octx.clearRect(0, 0, W, H);
+  octx.drawImage(glCanvas, 0, 0);
+  drawOverlay(octx, t);
+}
+
+window.__renderAt = renderAt;
+
+// ---------- boot ----------
+statusEl.textContent = 'fonts…';
+await Promise.all([
+  document.fonts.load('400 100px Anton'),
+  document.fonts.load('400 40px "JetBrains Mono"'),
+  document.fonts.load('700 40px "JetBrains Mono"'),
+]).catch(() => {});
+await document.fonts.ready;
+
+await loadAssets();
+statusEl.textContent = 'ready';
+if (params.has('t') || params.get('record') === '1') statusEl.style.display = 'none';
+
+const freeze = params.get('t');
+if (freeze !== null) {
+  renderAt(parseFloat(freeze));
+  window.__ready = true;
+} else if (params.get('record') === '1') {
+  await record();
+} else {
+  const t0 = performance.now();
+  const loop = () => {
+    const t = ((performance.now() - t0) / 1000) % DURATION;
+    renderAt(t);
+    requestAnimationFrame(loop);
+  };
+  loop();
+  window.__ready = true;
+}
+
+async function record() {
+  statusEl.textContent = 'recording…';
+  const stream = out.captureStream(60);
+  const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const mimeType = types.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 22_000_000 });
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise((res) => { rec.onstop = res; });
+  rec.start(1000);
+  const t0 = performance.now();
+  await new Promise((res) => {
+    const step = () => {
+      const t = (performance.now() - t0) / 1000;
+      renderAt(Math.min(t, DURATION));
+      if (t < DURATION + 0.25) requestAnimationFrame(step); else res();
+    };
+    step();
+  });
+  rec.stop();
+  await done;
+  const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+  statusEl.textContent = `uploading ${(blob.size / 1e6).toFixed(1)} MB…`;
+  const r = await fetch('/upload?name=chalkin_promo.webm', { method: 'POST', body: blob });
+  statusEl.textContent = 'done: ' + (await r.text());
+  window.__done = true;
+}

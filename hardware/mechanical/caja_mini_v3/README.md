@@ -246,6 +246,13 @@ Detalle del nombre “C CHALKIN / SENSE” y del logo grabado en la pared fronta
 
 Detalle de la ventana de LEDs: tres ranuras de 1,2 mm con barras de 1,0 mm.
 
+## Vídeo
+
+Promo de 30 s renderizada con los STL de montaje: [`docs/promo`](../../../docs/promo/)
+(Three.js + ffmpeg, con el guion, los assets y un `render.sh` para regenerarla).
+El resultado está en el release
+[`hw-caja-mini-v3`](https://github.com/mariorht/chalkin_sense/releases/tag/hw-caja-mini-v3).
+
 ## Materiales del render
 
 - Base: gris oscuro (con el logo del mismo material); tapa: gris claro; cuna: naranja;
