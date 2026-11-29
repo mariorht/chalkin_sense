@@ -37,7 +37,7 @@ Sustituye a la v2, que se descartó.
 | `chalkin_mini_base.stl` | Base/carcasa con el nombre y el logo grabado. **Ya orientada** (fondo en la cama). |
 | `chalkin_mini_lid.stl` | Tapa. **Ya orientada** (exterior en la cama, pestaña y postes arriba). |
 | `chalkin_mini_cradle.stl` | Cuna de la célula. **Ya orientada** (placa en la cama, pestañas arriba). |
-| `chalkin_mini_slider.stl` | Botón deslizante del interruptor. **Ya orientada** (palanca en la cama, púas arriba). |
+| `chalkin_mini_slider.stl` | Botón deslizante del interruptor. **Ya orientada** (palanca en la cama, horquilla arriba). |
 | `chalkin_mini_clip.stl` | Clip de retención del botón, va debajo de la tapa. **Ya orientada** (plana). |
 | `chalkin_mini_enclosure.step` | Las 5 piezas impresas montadas. |
 | `chalkin_mini_assembly.step` | Conjunto completo: 5 piezas + **PCB real** + **célula real** + 6 tornillos + batería y cable de referencia. |
@@ -97,7 +97,9 @@ Mirando la caja desde arriba, con la célula debajo:
   geometría de la “C” sale del polígono del footprint `LOGO_user` de la PCB mini.
 - **Botón**: 11 × 6 × 1,8 mm, con canto redondeado de 0,6 mm; sobresale 1,0 mm de la tapa y
   se desliza 1,6 mm (recorrido del MSK12C02) en un rebaje de 13 × 6,4 × 0,8 mm.
-  Su púa baja hasta 13,97 mm y abraza el pitorro (1,3 mm) con 0,25 mm por cada lado.
+  La horquilla es un **bloque en U** (4,6 × 1,6 × 4,7 mm, ranura de 1,8 mm, paredes de 1,4 mm,
+  esquinas interiores con R0,4) que baja hasta 13,97 mm y abraza el pitorro (1,3 mm) con
+  0,25 mm por cada lado. Es mucho más robusta que dos patitas sueltas.
 - **Clip**: 8 × 6,5 × 0,65 mm, una brida plana con una ranura en U de 3,2 mm. Se coloca
   alrededor del vástago y queda **entre la cara interior de la tapa y el puente de la
   horquilla**; como es más grande que la ranura de la tapa, el botón no puede salir hacia
@@ -134,9 +136,11 @@ El MSK12C02 es un deslizante lateral: el pitorro sale hacia la pared trasera y s
 deslizante** encima del interruptor:
 
 - El botón es una palanca de **11 × 6 mm** que sobresale 1,0 mm de la tapa. Por debajo lleva
-  un **vástago simple** de 3,0 × 1,6 mm y una **horquilla de dos púas** que baja hasta
-  13,97 mm y abraza el pitorro por sus dos lados (1,3 mm de ancho, 0,25 mm de holgura por
-  lado). Al deslizar el botón, la púa empuja el pitorro en los dos sentidos.
+  un **vástago simple** de 3,0 × 1,6 mm y una **horquilla en U** (un bloque de 4,6 × 1,6 ×
+  4,7 mm con una ranura pasante de 1,8 mm y paredes de 1,4 mm) que baja hasta 13,97 mm y
+  abraza el pitorro por sus dos lados (1,3 mm de ancho, 0,25 mm de holgura por lado). Las
+  esquinas interiores de la ranura llevan R0,4. Al deslizar el botón, las paredes empujan el
+  pitorro en los dos sentidos. Es mucho más robusta que dos patitas sueltas.
 - El vástago pasa por una ranura de 6,4 × 2,6 mm.
 - La retención es una **brida plana** de 8 × 6,5 × 0,65 mm con una ranura en U de 3,2 mm.
   Se mete alrededor del vástago, por debajo de la tapa, y queda apoyada en el **puente de la
@@ -245,7 +249,7 @@ Detalle de la ventana de LEDs: tres ranuras de 1,2 mm con barras de 1,0 mm.
   - Base: fondo en la cama.
   - Tapa: exterior en la cama; pestaña y postes hacia arriba (9,2 mm).
   - Cuna: placa en la cama; pestañas arriba.
-  - Botón: palanca en la cama; vástago y púas hacia arriba (9,2 mm).
+  - Botón: palanca en la cama; vástago y horquilla hacia arriba (9,2 mm).
   - Clip: plano en la cama (0,65 mm).
 - Brim recomendado en la cuna y en la base.
 - La ventana del USB deja un puente de 9,4 mm. Si sale con flecos, lima suave.

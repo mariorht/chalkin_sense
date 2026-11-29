@@ -83,3 +83,6 @@ como referencia en el assembly.
 - La célula apoya en la cuna; la pestaña trasera va prensada y la delantera queda libre.
 - Botón: la horquilla abraza el pitorro del MSK12C02 con 0,25 mm por lado; la brida retiene
   el botón con 0,1 mm de juego.
+- La horquilla del botón es un **bloque en U** (4,6 × 1,6 × 4,7 mm, ranura pasante de 1,8 mm,
+  paredes de 1,4 mm y R0,4 en las esquinas interiores): no son dos patitas sueltas, así que
+  aguanta mucho mejor el montaje y el uso.
