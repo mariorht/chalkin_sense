@@ -188,6 +188,13 @@ comprobar interferencias es el normal de un tornillo autotaladrante.
 6. Tapa: 3 × M2.5×16. Los postes de la tapa apoyan en la PCB; al desatornillar salen con
    la tapa. La horquilla del botón abraza el pitorro al bajar la tapa.
 
+**Orientación de uso**: cuelga del **cáncamo que lleva la cuna** (el trasero); del otro se
+tira. Así el peso de la caja va brida → cáncamo → anclaje y **no pasa por la célula**. El
+apoyo delantero es un tope lateral, no soporta el peso en vertical. Aprieta los dos cáncamos
+a tope y con fijador de roscas; revisa el par al día siguiente (el plástico asienta una vez).
+El par que aguanta la cuna es 10–100 veces mayor que el que ejerce la caja, así que no se
+pandea ni gira.
+
 **BOOT/EN**: sin agujeros en la tapa (a petición). Se quita la tapa y quedan accesibles.
 
 ## Despiece
