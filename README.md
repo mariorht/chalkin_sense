@@ -11,6 +11,28 @@ Todo el proyecto (PCB, firmware, mecánica y documentación) es libre para usar,
 
 ---
 
+## Vídeo
+
+[![Chalkin Sense — promo](imgs/promo/preview.gif)](https://github.com/mariorht/chalkin_sense/releases/download/hw-caja-mini-v3/chalkin_sense_promo.mp4)
+
+Promo de 30 s (1080p, 30 fps) renderizada con los STL reales del montaje:
+**[ver el vídeo completo (MP4, 11 MB)](https://github.com/mariorht/chalkin_sense/releases/download/hw-caja-mini-v3/chalkin_sense_promo.mp4)** ·
+[así se genera](docs/promo/) (Three.js + ffmpeg, con las piezas y la banda sonora).
+
+## La caja
+
+![Chalkin Sense Mini v3 montada](imgs/promo/mini_v3.png)
+
+Caja de **68 × 58 × 22 mm** imprimible sin soportes, en **5 piezas** (base, tapa, cuna,
+botón deslizante y clip), con la célula S de 200 kg alojada dentro y el nombre en relieve.
+
+![Despiece de la caja](imgs/promo/mini_v3_despiece.png)
+
+Detalles, tolerancias, tornillería y montaje en
+[hardware/mechanical/caja_mini_v3](hardware/mechanical/caja_mini_v3/README.md).
+
+## Electrónica
+
 ![PCB rev 0.3](imgs/pcb/pcb_top.png)
 
 ![PCB Mini rev 1.0](imgs/pcb/mini_top.png)

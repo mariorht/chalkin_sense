@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const W = 1920, H = 1080;
 const DURATION = 30;
 const params = new URLSearchParams(location.search);
+const BARE = params.get('bare') === '1'; // sin HUD: para stills de documentación
 const statusEl = document.getElementById('status');
 const out = document.getElementById('out');
 const octx = out.getContext('2d');
@@ -370,7 +371,7 @@ function drawOverlay(ctx, t) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.restore();
 
-  const hudAlpha = smooth((t - 1.5) / 0.5) * (1 - smooth((t - 29.3) / 0.7));
+  const hudAlpha = BARE ? 0 : smooth((t - 1.5) / 0.5) * (1 - smooth((t - 29.3) / 0.7));
   if (hudAlpha > 0) {
     ctx.save(); ctx.globalAlpha = hudAlpha;
     frameCorners(ctx, 1);
@@ -381,7 +382,7 @@ function drawOverlay(ctx, t) {
   }
 
   // progress bar
-  const pa = 1 - smooth((t - 29.2) / 0.7);
+  const pa = BARE ? 0 : 1 - smooth((t - 29.2) / 0.7);
   if (pa > 0) {
     ctx.save(); ctx.globalAlpha = 0.9 * pa;
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(92, H - 74, W - 184, 2);
@@ -524,6 +525,7 @@ function drawOverlay(ctx, t) {
   if (t > 29.4) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - 29.4) / 0.6)})`; ctx.fillRect(0, 0, W, H); }
 
   // scanlines
+  if (BARE) return;
   ctx.save(); ctx.globalAlpha = 0.05;
   for (let y = 0; y < H; y += 4) { ctx.fillStyle = '#000'; ctx.fillRect(0, y, W, 1); }
   ctx.restore();

@@ -11,7 +11,7 @@ ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.
 await new Promise((r) => { ws.onopen = r; });
 await send('Runtime.enable'); await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-await send('Page.navigate', { url: `http://localhost:8123/?t=${T}` });
+await send('Page.navigate', { url: `http://localhost:8123/?t=${T}` + (process.env.BARE === '1' ? '&bare=1' : '') });
 let ready = false;
 for (let i = 0; i < 120 && !ready; i++) {
   await new Promise((r) => setTimeout(r, 500));
