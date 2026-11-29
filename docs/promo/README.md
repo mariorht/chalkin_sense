@@ -60,6 +60,9 @@ T=12.5 node shot.mjs                                # -> ./shot_12.5.png
   bruscos son dos claves separadas por centésimas (whip pan), no un corte real.
 - **Despiece**: `EXPLODE` (desplazamiento por pieza en Z del modelo) y la curva `explodeAmount`.
 - **Botón**: `sliderAmount` (recorrido 1.6 mm, exagerado ×1.2 en pantalla).
+- **LEDs**: `ledLevels` fija el brillo de cada uno en cada tramo (0..1). Los cuerpos son
+  los 0805 reales del modelo (1,25 × 2,0 × 1,1 mm), con emisivo propio y una `PointLight`
+  del color de cada diodo. Colores y potencias, en la tabla `LEDS` de `loadAssets`.
 - **Textos**: todo en `drawOverlay` (Canvas2D), fuentes Anton + JetBrains Mono desde Google Fonts.
 - **Música**: `audio.mjs`, patrón de 128 BPM; los golpes están a mano en la sección *arrangement*.
 
@@ -79,11 +82,12 @@ con SolidCraft, en **coordenadas de montaje** (no las orientaciones de impresió
 | `cellbody.stl` | célula S de 200 kg |
 | `eyebolts.stl` | dos cáncamos |
 | `board.stl` | PCB (contorno) |
-| `components.stl` | 60 cuerpos de componentes |
+| `components.stl` | 57 cuerpos de componentes (sin los LEDs) |
+| `led_blue.stl`, `led_red.stl`, `led_amber.stl` | los tres LEDs 0805 (carga, completa, power) |
 | `screws_m25.stl` | 3 tornillos M2.5×16 |
 | `screws_m3.stl` | 3 tornillos M3×8 |
 
-`components.stl` se redujo de 879k a 61k triángulos (decimación quadric) para que el
+`components.stl` se redujo a 58k triángulos (decimación quadric) para que el
 repo no crezca 42 MB; a la distancia de cámara del vídeo no se nota. El original sale
 de SolidCraft con `file.export_stl` en calidad `fine`.
 

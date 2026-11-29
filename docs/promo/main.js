@@ -125,19 +125,31 @@ async function loadAssets() {
   const bh = new THREE.Group(); bh.add(b); device.add(bh);
   P.battery = { holder: bh, center: new THREE.Vector3(0, 0, 8) };
 
-  // LEDs on the PCB (model coords, just above the board)
-  const ledGeo = new THREE.SphereGeometry(0.85, 16, 12);
-  const ledPos = [[1.75, 17.46, 14.45], [8.75, -11, 14.45], [11.75, -11, 14.45]];
-  P.leds = { meshes: [], lights: [] };
-  ledPos.forEach((pos, i) => {
-    const m = new THREE.Mesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0x1e2bff, toneMapped: false }));
-    m.position.set(pos[0], pos[1], pos[2]);
-    P.board.holder.add(m); // moves with the board
-    const l = new THREE.PointLight(0x3a5bff, 0, 26, 2);
-    l.position.set(pos[0], pos[1], pos[2]);
-    P.board.holder.add(l);
-    P.leds.meshes.push(m); P.leds.lights.push(l);
-  });
+  // LEDs reales (0805): azul = cargando (CHRG), rojo = completa (STDBY), ámbar = power
+  const LEDS = [
+    { key: 'amber', file: 'led_amber.stl', emissive: 0xff8c10, light: 0xff8c10, power: 1.0 },
+    { key: 'blue', file: 'led_blue.stl', emissive: 0x1f4dff, light: 0x2f5cff, power: 1.0 },
+    { key: 'red', file: 'led_red.stl', emissive: 0xd81400, light: 0xff2010, power: 0.95 },
+  ];
+  P.leds = {};
+  for (const spec of LEDS) {
+    const geo = loader.parse(await (await fetch('/assets/' + spec.file)).arrayBuffer());
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x262b31, roughness: 0.42, metalness: 0.0,
+      emissive: new THREE.Color(spec.emissive), emissiveIntensity: 0,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = 'led_' + spec.key;
+    P.board.holder.add(mesh); // viaja con la PCB
+
+    geo.computeBoundingBox();
+    const c = new THREE.Vector3(); geo.boundingBox.getCenter(c);
+    const light = new THREE.PointLight(spec.light, 0, 34, 2);
+    light.position.copy(c).add(new THREE.Vector3(0, 0, 1.6));
+    P.board.holder.add(light);
+
+    P.leds[spec.key] = { mesh, mat, light, color: new THREE.Color(spec.emissive), power: spec.power };
+  }
 }
 
 // ---------- helpers ----------
@@ -200,34 +212,51 @@ function updateParts(t) {
   const s = sliderAmount(t);
   if (P.slider) P.slider.holder.position.x = s;
   // LEDs
-  const on = (t > 11.4 && t < 18.2) || (t > 26.5 && t < 29.2);
-  let k = 0;
-  if (on) {
-    if (t > 11.4 && t < 14.8) {
-      k = 1;
-      // blink every led in sequence
-      P.leds.meshes.forEach((m, i) => {
-        const ph = (Math.sin((t - 11.4) * 6 - i * 1.6) + 1) / 2;
-        const v = 0.25 + 0.75 * Math.pow(ph, 3);
-        m.material.color.setRGB(0.35 * v, 0.7 * v, 3.4 * v);
-        P.leds.lights[i].intensity = 130 * v;
-      });
-      k = 1;
-    } else {
-      P.leds.meshes.forEach((m, i) => {
-        m.material.color.setRGB(0.4, 0.75, 3.4);
-        P.leds.lights[i].intensity = 120;
-      });
-    }
-  } else {
-    P.leds.meshes.forEach((m, i) => { m.material.color.setRGB(0.06, 0.08, 0.16); P.leds.lights[i].intensity = 0; });
+  const lv = ledLevels(t);
+  for (const key of Object.keys(P.leds)) {
+    const led = P.leds[key];
+    const v = lv[key] ?? 0;
+    led.mat.emissiveIntensity = v * (key === 'red' ? 1.45 : key === 'amber' ? 1.7 : 2.1);
+    led.mat.emissive.copy(led.color);
+    led.light.intensity = v * 115 * led.power;
   }
+}
+
+// estado de cada LED en el tiempo (0..1)
+function ledLevels(t) {
+  const out = { amber: 0, blue: 0, red: 0 };
+
+  // plano de la PCB: power, luego carga parpadeando, luego carga completa
+  if (t > 11.45 && t < 14.55) {
+    out.amber = smooth((t - 11.5) / 0.4);
+    if (t > 12.0 && t < 13.55) out.blue = Math.sin((t - 12.0) * Math.PI * 2 / 0.85) > 0.1 ? 1 : 0.06;
+    if (t > 13.45) {
+      out.red = smooth((t - 13.45) / 0.35);
+      out.amber *= 1 - 0.25 * out.red;
+    }
+  }
+
+  // caja cerrada: se ve el brillo por la persiana
+  if (t > 15.3 && t < 18.45) {
+    const pulse = 0.55 + 0.45 * Math.sin((t - 15.3) * 4.2);
+    out.amber = Math.max(out.amber, 0.9);
+    out.blue = Math.max(out.blue, 0.35 * pulse);
+  }
+
+  // cierre
+  if (t > 26.2 && t < 29.4) {
+    const pulse = 0.6 + 0.4 * Math.sin((t - 26.2) * 3.4);
+    out.amber = Math.max(out.amber, 0.95);
+    out.blue = Math.max(out.blue, 0.55 * pulse);
+  }
+  return out;
 }
 
 // camera keyframes
 const K = [];
 function key(t, az, el, dist, target, fov = 28) { K.push({ t, az, el, dist, target: target.clone(), fov }); }
 
+const WHITE_LED = new THREE.Color(0xffffff);
 const C0 = wpos(0, 0, 1); // device center
 key(0.0, 96, 20, 380, C0, 22);
 key(1.4, 104, 18, 370, C0, 22);
@@ -236,7 +265,11 @@ key(4.0, 126, 12, 345, C0, 22);
 key(6.2, 138, 16, 360, C0, 23);
 key(7.6, 62, 24, 560, wpos(0, 0, 4), 26);
 key(10.8, 44, 26, 540, wpos(0, 0, 4), 26);
-key(11.05, 24, 30, 120, wpos(0, 3, 12.4 + 28), 26); // PCB dive
+key(11.05, 24, 30, 118, wpos(0, 3, 14.3 + 28), 26); // PCB dive
+key(11.95, 16, 33, 96, wpos(4, 2, 14.3 + 28), 26);
+key(12.75, 163, 17, 48, wpos(1.75, 17.4, 13.7 + 28), 26); // LED power
+key(13.3, 118, 14, 42, wpos(10.2, -11, 13.7 + 28), 26); // LEDs carga
+key(14.4, 104, 17, 39, wpos(10.2, -11, 13.7 + 28), 26);
 key(14.4, -8, 26, 105, wpos(4, 3, 12.4 + 28), 26);
 key(14.42, 70, 20, 470, C0, 22); // assembled snap
 key(15.35, 78, 19, 462, C0, 22);
