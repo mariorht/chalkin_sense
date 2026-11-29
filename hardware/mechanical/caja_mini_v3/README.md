@@ -83,8 +83,11 @@ Mirando la caja desde arriba, con la célula debajo:
   Total sobre la célula: **22,2 mm** (41,25 mm con la célula).
 - **PCB**: 59,5 × 34 × 1,6 mm, a Z=11,5–13,0, **girada 180°** y centrada en Y=+3.
 - **Batería**: zona abierta de 32 × 23 mm, **6,5 mm** de altura libre; referencia 30 × 20 × 6 mm.
-- **Cuna**: placa 68 × 58 × 3 mm; pestañas de 24 × 22 × 3 mm, taladro Ø13,2 a Z=−9,5.
-  Sin nervio de centrado: se quitó el `Cell rib`.
+- **Cuna**: placa 68 × 58 × 3 mm. Se sujeta de **un solo cáncamo** (el trasero, +Y): su
+  pestaña de 3 mm va prensada entre la brida y la célula. La pestaña delantera es de 1,6 mm y
+  queda con ~0,7 mm de holgura a cada lado: solo guía. El brazo delantero apoya en la cara
+  superior de la célula, así la cuna no queda colgando. Sin nervio de centrado (`Cell rib`).
+  Así el plástico no puentea la célula y no se lleva parte del tirón.
 - **Célula**: 50,8 × 76,2 × 19,05 mm; cuerpo real del STEP; los dos cáncamos están
   desplazados 1,3 mm hacia fuera para que las pestañas de 3 mm entren entre célula y arandela.
 - **Logo**: nombre en dos líneas de 4,5 mm de altura, centradas en la cara plana frontal
@@ -116,9 +119,9 @@ Mirando la caja desde arriba, con la célula debajo:
    **X1 desde delante**. La pestaña de la tapa tiene una **escotadura en el frente-izquierda**
    (X = −28…−8) para dejarlo pasar. No pasa por debajo de la PCB.
 
-Comprobado con la célula real: el cuerpo apoya en la cuna y los cáncamos aprisionan las
-pestañas; el cable pasa con **0,65 mm a la base** y **1,15 mm a la tapa**, sin solapes con
-la PCB.
+Comprobado con la célula real: el cuerpo apoya en la cuna, la pestaña trasera va prensada y
+la delantera queda libre con ~0,6 mm; el cable pasa con **0,65 mm a la base** y **1,15 mm a
+la tapa**, sin solapes con la PCB.
 
 El cable de batería sale por el **lado derecho** de la zona de batería (ya sin reborde),
 pasa entre las dos **guías** del suelo y sube a **J2** en el fondo-derecha.
@@ -169,7 +172,9 @@ comprobar interferencias es el normal de un tornillo autotaladrante.
 
 ## Montaje
 
-1. Cuna a la célula con los cáncamos M12 (pestaña de 3 mm entre célula y arandela).
+1. Cuna a la célula por el **cáncamo trasero** (pestaña de 3 mm prensada entre célula y
+   brida). El delantero solo pasa por la pestaña fina (holgura ~0,6 mm) y el brazo apoya en
+   la cara superior de la célula.
 2. Cuna + base: 3 × M3×8 desde abajo.
 3. Batería sobre el suelo de la base; cables hacia la derecha, entre las guías.
 4. PCB sobre los 3 apoyos; enchufa J2 (batería) y X1 (célula). El cable de célula entra
@@ -261,10 +266,12 @@ Detalle de la rejilla de LEDs: rombos pasantes de 2 mm.
 - PCB apoyada en las 3 torretas inferiores y sujeta por los 3 postes de la tapa
   (0,04 mm de holgura sobre la cara superior).
 - Batería 30 × 20 × 6: 0,5 mm bajo la PCB, en la zona abierta de 32 × 23; sin reborde.
-- La cuna ya no lleva el `Cell rib` (nervio de centrado): se quitó. La cuna se centra con
-  los taladros Ø13,2 sobre los cáncamos y apoya en la cara superior de la célula.
-- Célula/cuna: contacto cuerpo-placa y cáncamo-pestaña; sin solapes. El cable de célula pasa
-  con 0,65 mm a la base y 1,15 mm a la tapa, y sin solapes con la PCB.
+- La cuna ya no lleva el `Cell rib` (nervio de centrado): se quitó. Se sujeta **solo del
+  cáncamo trasero**; la pestaña delantera queda con ~0,6 mm de holgura (guía) y el brazo
+  delantero apoya en la cara superior de la célula.
+- Célula/cuna: pestaña trasera en contacto (prensada), delantera libre y apoyo del brazo en
+  la cara superior; sin solapes. El cable de célula pasa con 0,65 mm a la base y 1,15 mm a la
+  tapa, y sin solapes con la PCB.
 - Logo: nombre en relieve de 0,6 mm (4,5 mm de alto) y disco de Ø7,5 mm grabado 0,5 mm con
   la “C” a ras; la base sigue siendo un solo cuerpo cerrado, manifold, y el STL se puede
   imprimir con el fondo en la cama.
