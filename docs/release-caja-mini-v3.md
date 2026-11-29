@@ -40,6 +40,9 @@ como referencia en el assembly.
 
 - Batería de referencia: **30 × 20 × 6 mm** (máx. 30 × 20 × 6).
 - Fijador de roscas para los cáncamos.
+- **Roscas modeladas en la base**: M2.5 en los tres apoyos de la PCB (5,5 mm) y M3 en los
+  tres bosses de la cuna (6 mm). Para que salgan limpias, capa de **0,12–0,16 mm**; con
+  0,2 mm las M2.5 salen justas y el tornillo autotaladrante las repasa.
 
 ## Montaje
 

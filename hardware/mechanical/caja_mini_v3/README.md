@@ -172,8 +172,20 @@ deslizante** encima del interruptor:
 
 Los 6 tornillos y la célula están modelados en el `.sc` y en el assembly para el despiece;
 no se imprimen. En el assembly los cáncamos van 1,3 mm hacia fuera para que entren las
-pestañas. El piloto de la base es menor que el diámetro nominal: el solape que aparece al
-comprobar interferencias es el normal de un tornillo autotaladrante.
+pestañas.
+
+**Las roscas están modeladas en el plástico** (perfil métrico ISO, rosca interior):
+
+- **M2.5** en los tres apoyos de la PCB de la base, 5,5 mm de profundidad.
+- **M3** en los tres bosses de la cuna de la base, 6 mm de profundidad.
+
+Los tornillos del assembly son cilindros de referencia (sin rosca), así que la comprobación
+de interferencias muestra un solape pequeño en los flancos de la rosca: es normal, una rosca
+real tiene juego (6H/6g). Los taladros de paso (tapa 3 mm, cuna 3,4 mm) son mayores que el
+nominal para que el tornillo entre sin roscar en ellos.
+
+> Para que las roscas salgan limpias, imprime con **capa de 0,12–0,16 mm**. Con 0,2 mm las
+> M2.5 salen justas; el tornillo autotaladrante repasa la rosca al entrar.
 
 ## Montaje
 
