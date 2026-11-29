@@ -20,9 +20,9 @@ Esta versión corrige la disposición de la iteración anterior:
   el paso del cable.
 - La pestaña de la tapa lleva una **escotadura en el frente-izquierda** para que el cable de
   célula pase por delante de la PCB.
-- **Rejilla de LEDs en la tapa**: sobre los tres LEDs hay una ventana de **rombos de 2 mm**
-  (paso 3 mm, barras de 1 mm) que deja ver los indicadores desde arriba sin abrir un agujero
-  grande. Es una rejilla en diagonal, no un corte cuadrado.
+- **Ventana de LEDs en la tapa**: sobre los LEDs hay **tres ranuras de 1,2 mm** (barras de
+  1,0 mm) que dejan ver los indicadores desde arriba. La tapa lleva por dentro un rebaje de
+  1 mm (invisible) para que la ventana tenga solo 1,2 mm de espesor y brille más en ángulo.
 - **Nombre CHALKIN / SENSE** en la pared frontal, en relieve de 0,6 mm, con letras de 4,5 mm.
   Al lado va **grabado el logo de la PCB** (el disco con la “C” de tiza): disco de Ø7,5 mm
   rebajado 0,5 mm y la “C” a ras. La base se imprime con el fondo en la cama, así que esa
@@ -102,9 +102,9 @@ Mirando la caja desde arriba, con la célula debajo:
   alrededor del vástago y queda **entre la cara interior de la tapa y el puente de la
   horquilla**; como es más grande que la ranura de la tapa, el botón no puede salir hacia
   arriba. Se pone y se quita sin herramientas.
-- **Rejilla de LEDs**: 4 rombos de Ø2 mm sobre los dos LEDs derechos (X = 7,75…12,75;
-  Y = −12…−7) y 2 sobre el LED trasero (X = 0,75…2,75; Y = 13,45…18,45). Barras de 1 mm,
-  agujeros pasantes de 2 mm: se imprimen sin problema con boquilla de 0,4 mm.
+- **Ventana de LEDs**: 3 ranuras de 1,2 × 6 mm sobre los dos LEDs derechos (X = 7,25…13,25;
+  Y = −13,8…−8,2) y 3 de 1,2 × 3 mm sobre el trasero (X = 0,25…3,25; Y = 14,66…20,26), con
+  barras de 1,0 mm. Rebaje interior de 1 mm: la ventana queda con 1,2 mm de espesor.
 
 ## Cable de la célula
 
@@ -212,7 +212,7 @@ cuerpos en el historial del `.sc`; el render está guardado en `exploded.png`.
 
 ![Cerrado](render_cerrado.png)
 
-Cerrada, con la célula montada: botón, rejilla de LEDs y nombre en la pared frontal.
+Cerrada, con la célula montada: botón, ventana de LEDs y nombre en la pared frontal.
 
 ![Sin tapa](render_sin_tapa.png)
 
@@ -226,9 +226,9 @@ Sin tapa ni PCB: zona de batería, postes de la PCB y guías del cable.
 
 Detalle del nombre “C CHALKIN / SENSE” y del logo grabado en la pared frontal.
 
-![Detalle de la rejilla](detalle_rejilla.png)
+![Detalle de la ventana](detalle_ventana.png)
 
-Detalle de la rejilla de LEDs: rombos pasantes de 2 mm.
+Detalle de la ventana de LEDs: tres ranuras de 1,2 mm con barras de 1,0 mm.
 
 ## Materiales del render
 
@@ -256,8 +256,9 @@ Detalle de la rejilla de LEDs: rombos pasantes de 2 mm.
   soportes; el texto se extruye 0,8 mm desde 0,2 mm dentro de la pared para que funda bien.
 - El **logo** va grabado en la misma pared: un disco de Ø7,5 mm rebajado 0,5 mm deja la “C”
   a ras. La pared mide 2,2 mm, así que quedan 1,7 mm de material. Tampoco necesita soportes.
-- La **rejilla de LEDs** son rombos pasantes de 2 mm con barras de 1 mm; la tapa se imprime
-  con el exterior en la cama, así que los rombos salen en las primeras capas sin soportes.
+- La **ventana de LEDs** son tres ranuras pasantes de 1,2 mm con barras de 1,0 mm; la tapa se
+  imprime con el exterior en la cama, así que las ranuras salen en las primeras capas sin
+  soportes. El rebaje interior de 1 mm (cara de arriba al imprimir) tampoco necesita soportes.
 - No hay reborde de bandeja de batería: el suelo queda plano y solo tiene las dos guías
   del cable y los apoyos de la PCB.
 
@@ -268,8 +269,8 @@ Detalle de la rejilla de LEDs: rombos pasantes de 2 mm.
   la tapa.
 - Botón/interruptor: la horquilla abraza el pitorro con 0,25 mm por lado y 0,1 mm de juego
   vertical; sin solapes con la carcasa del MSK12C02, con la tapa ni con la PCB.
-- Rejilla de LEDs: 6 rombos pasantes de 2 mm alineados con los tres LEDs (2+2 en el derecho,
-  2 en el trasero); barras de 1 mm, sin solapes con nada.
+- Ventana de LEDs: 3 ranuras pasantes de 1,2 mm con barras de 1,0 mm sobre cada grupo
+  (2+1), sin solapes con nada; rebaje interior de 1 mm para dejar 1,2 mm de espesor.
 - Clip/tapa: la brida queda entre la cara interior de la tapa y el puente de la horquilla,
   con 0,05 mm por arriba y por abajo (0,1 mm de juego del botón). Es más grande que la ranura
   (8 × 6,5 frente a 6,4 × 2,6), así que retiene el botón.
