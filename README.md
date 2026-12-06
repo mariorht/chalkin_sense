@@ -11,9 +11,21 @@ Todo el proyecto (PCB, firmware, mecánica y documentación) es libre para usar,
 
 ---
 
+## Releases
+
+| Componente | Versión | Fecha | Contenido |
+| :--- | :--- | :--- | :--- |
+| **App Android** | [v0.1.0](https://github.com/mariorht/chalkin_sense/releases/tag/app-v0.1.0) | 6 dic 2026 | APK firmada, app BLE de laboratorio con historial local |
+| **Caja / hardware** | [Mini v3](https://github.com/mariorht/chalkin_sense/releases/tag/hw-caja-mini-v3) | 29 nov 2026 | STL, STEP y vídeo promocional |
+| **PCB Mini** | [rev 1.0](https://github.com/mariorht/chalkin_sense/releases/tag/hw-mini-rev1.0) | 7 sep 2026 | Gerbers JLCPCB, BOM, STEP y render |
+| **PCB completa** | [rev 0.4](https://github.com/mariorht/chalkin_sense/releases/tag/hw-rev0.4) | 6 sep 2026 | Gerbers, esquemático, STEP y renders |
+| **Firmware + SDK** | [v1.0.0](https://github.com/mariorht/chalkin_sense/releases/tag/fw-v1.0.0) | 25 sep 2026 | Firmware, SDK JS y archivos de fabricación Mini |
+
+[Ver todas las releases](https://github.com/mariorht/chalkin_sense/releases)
+
 ## Novedades
 
-### App Android v0.1.0 (beta) · 6 dic 2026
+### App Android v0.1.0 · 6 dic 2026
 
 Primera versión de la app Android nativa de Chalkin Sense:
 
@@ -27,8 +39,8 @@ Primera versión de la app Android nativa de Chalkin Sense:
 [Notas del release](https://github.com/mariorht/chalkin_sense/releases/tag/app-v0.1.0) ·
 [Documentación de la app](android/README.md)
 
-> Beta: probada en emulador Android 15 y con arranque en Android 10. La conexión
-> BLE con el sensor físico queda pendiente de validación.
+> Validación actual: emulador Android 15, arranque en Android 10 y móvil real
+> Android 17. Pendiente: conexión BLE con el sensor físico.
 
 ---
 
@@ -64,7 +76,7 @@ Detalles, tolerancias, tornillería y montaje en
 - **RFD** (Rate of Force Development) en los primeros 100–200 ms.
 - **TUT** (Time Under Tension) y perfiles de fatiga en suspensiones.
 - Muestreo a **175 o 330 SPS** mediante ADC de 24 bits (ADS1220).
-- Comunicación **BLE** (Web Bluetooth / app móvil en desarrollo).
+- Comunicación **BLE** (app Android nativa y cliente Web Bluetooth de laboratorio).
 - **Tara y calibración** guardadas en memoria NVS del ESP32.
 - Alimentación por **LiPo 3.7V** con carga **USB-C**.
 
@@ -117,6 +129,7 @@ chalkin_sense/
 | [Especificación técnica](docs/especificacion.md) | Arquitectura completa, pautas de PCB y BOM |
 | [Calibración](docs/calibracion.md) | Proceso de tara y factor de escala |
 | [Protocolo BLE](docs/protocolo-ble.md) | Servicios, características y formato de datos |
+| [App Android](android/README.md) | App nativa, instalación, firma y capturas |
 
 ## App Android
 
@@ -166,10 +179,11 @@ Detalle completo en [docs/guia-desarrollo.md](docs/guia-desarrollo.md).
 - [x] Esquemático y layout de PCB en KiCad (pedida)
 - [x] Firmware de juguete: pipeline completo en modo simulación + NimBLE (streaming batched, comandos, NVS, métricas)
 - [ ] Driver del ADS1220 (SPI, modo continuo, interrupción DRDY) — código listo, pendiente de prueba con hardware
-- [ ] Perfil BLE final (streaming de fuerza + tara + calibración)
-- [ ] Carcasa 3D
+- [x] Perfil BLE final v1.0.0 (streaming de fuerza + tara + calibración)
+- [x] Carcasa 3D (caja mini v3)
 - [x] Cliente BLE de laboratorio en Chalkin y SDK JS con tests
-- [ ] App Android nativa ([`android/`](android/README.md) — en desarrollo)
+- [x] App Android nativa v0.1.0 ([`android/`](android/README.md))
+- [ ] Validación de la app Android con el sensor físico
 
 ## Licencias
 

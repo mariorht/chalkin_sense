@@ -20,10 +20,13 @@ independiente, offline y sin cuenta.
 
 ## Estado
 
-**Release v0.1.0 (beta) publicada:**
+**Release v0.1.0 publicada:**
 [ChalkinSense-0.1.0.apk](https://github.com/mariorht/chalkin_sense/releases/download/app-v0.1.0/ChalkinSense-0.1.0.apk)
 
-Primera entrega funcional:
+Validación actual: emulador Android 15, arranque en Android 10 y móvil real
+Android 17. Pendiente: conexión BLE con el sensor físico.
+
+Primera versión publicada:
 
 - Onboarding de 3 pasos (ES/EN).
 - Conexión BLE nativa con `ChalkinSense`: escaneo, GATT, MTU, notificaciones y
