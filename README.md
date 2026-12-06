@@ -105,6 +105,10 @@ de Chalkin.
 
 [Documentación, capturas y compilación](android/README.md)
 
+```bash
+./scripts/android-emulator.sh   # arranca el emulador con la app instalada
+```
+
 [![Pantalla Medir](android/docs/screenshots/measure.png)](android/README.md)
 
 ## Firmware

@@ -42,6 +42,31 @@ Pendiente / siguiente fase:
 - Servicio en primer plano (la v1 mantiene la pantalla encendida).
 - Firma de release y publicación del APK en GitHub Releases.
 
+## Lanzar el emulador
+
+Desde la raíz del repositorio:
+
+```bash
+./scripts/android-emulator.sh
+```
+
+El script detecta el SDK y el JDK, arranca el AVD `chalkin_test` si no está en
+marcha, compila la APK si hay cambios, la instala, pone la app en español y la
+abre. El emulador queda ejecutándose en segundo plano aunque cierres la terminal.
+
+Opciones útiles:
+
+```bash
+./scripts/android-emulator.sh --build        # fuerza compilación
+./scripts/android-emulator.sh --no-build     # usa la APK existente
+./scripts/android-emulator.sh --clear-data   # vuelve a mostrar el onboarding
+./scripts/android-emulator.sh --headless     # sin ventana
+./scripts/android-emulator.sh --avd chalkin_api29
+./scripts/android-emulator.sh --help
+```
+
+Si el AVD no existe, el script muestra el comando exacto para crearlo.
+
 ## Compilar
 
 Requisitos:
