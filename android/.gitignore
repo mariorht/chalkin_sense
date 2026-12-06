@@ -12,3 +12,4 @@ captures/
 keystore.properties
 app/release/
 app/debug/
+dist/

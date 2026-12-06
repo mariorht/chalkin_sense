@@ -1,4 +1,19 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.io.File
+import java.util.Properties
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+fun releaseSigningValue(propertyName: String, envName: String): String? =
+    keystoreProperties.getProperty(propertyName) ?: System.getenv(envName)
+
+val releaseStoreFileValue = releaseSigningValue("storeFile", "CHALKIN_KEYSTORE_FILE")
+val hasReleaseSigning = !releaseStoreFileValue.isNullOrBlank()
 
 plugins {
     alias(libs.plugins.android.application)
@@ -24,6 +39,22 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                val storeFilePath = releaseStoreFileValue!!
+                storeFile = if (File(storeFilePath).isAbsolute) {
+                    File(storeFilePath)
+                } else {
+                    rootProject.file(storeFilePath)
+                }
+                storePassword = releaseSigningValue("storePassword", "CHALKIN_KEYSTORE_PASSWORD")
+                keyAlias = releaseSigningValue("keyAlias", "CHALKIN_KEY_ALIAS")
+                keyPassword = releaseSigningValue("keyPassword", "CHALKIN_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -31,6 +62,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
