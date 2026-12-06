@@ -178,7 +178,6 @@ Detalle completo en [docs/guia-desarrollo.md](docs/guia-desarrollo.md).
 - [x] Boceto de arquitectura de firmware (PlatformIO)
 - [x] Esquemático y layout de PCB en KiCad (pedida)
 - [x] Firmware de juguete: pipeline completo en modo simulación + NimBLE (streaming batched, comandos, NVS, métricas)
-- [ ] Driver del ADS1220 (SPI, modo continuo, interrupción DRDY) — código listo, pendiente de prueba con hardware
 - [x] Perfil BLE final v1.0.0 (streaming de fuerza + tara + calibración)
 - [x] Carcasa 3D (caja mini v3)
 - [x] Cliente BLE de laboratorio en Chalkin y SDK JS con tests
