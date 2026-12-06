@@ -212,7 +212,7 @@ function createPhone(screenTexture) {
 
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(PHONE.screenW, PHONE.screenH),
-    new THREE.MeshBasicMaterial({ map: screenTexture, transparent: true, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ map: screenTexture, transparent: true, toneMapped: false, fog: false }),
   );
   screen.position.z = 4.36;
   g.add(screen);
@@ -220,8 +220,8 @@ function createPhone(screenTexture) {
   const sheen = new THREE.Mesh(
     new THREE.PlaneGeometry(PHONE.screenW, PHONE.screenH),
     new THREE.MeshBasicMaterial({
-      map: makeSheenTexture(), transparent: true, opacity: 0.55,
-      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+      map: makeSheenTexture(), transparent: true, opacity: 0.28,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false,
     }),
   );
   sheen.position.z = 4.38;
@@ -251,7 +251,7 @@ function createPhone(screenTexture) {
 
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: makeGlowTexture(), transparent: true, opacity: 0.8,
-    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false,
   }));
   glow.scale.set(280, 280, 1);
   glow.position.set(0, 0, -34);
@@ -269,7 +269,7 @@ async function loadPhones() {
 
   phoneA = createPhone(history);
   phoneA.position.copy(PHONE_A_BASE);
-  phoneA.rotation.set(-0.04, 0.30, -0.03);
+  phoneA.rotation.set(-0.04, 0.22, -0.03);
 
   phoneB = createPhone(measure);
   phoneB.position.copy(PHONE_B_BASE);
@@ -455,7 +455,7 @@ function updateParts(t) {
   if (appVisible && phoneA) {
     const u = t - 25.3;
     phoneA.position.y = PHONE_A_BASE.y + Math.sin(u * 1.35) * 1.6;
-    phoneA.rotation.y = 0.30 + Math.sin(u * 0.72) * 0.025;
+    phoneA.rotation.y = 0.22 + Math.sin(u * 0.72) * 0.02;
     phoneA.rotation.z = -0.03 + Math.sin(u * 1.05) * 0.007;
 
     phoneB.position.y = PHONE_B_BASE.y + Math.sin(u * 1.05 + 1.2) * 2.2;
@@ -536,9 +536,9 @@ key(25.2, 122, 13, 455, C0.clone().add(screenOffset(122, 62)), 22);
 key(25.3, 0, 4, 360, PHONE_SCREEN_TARGET, 30);
 key(26.15, 3, 5, 348, PHONE_SCREEN_TARGET, 30);
 key(26.85, 8, 8, 540, APP_TARGET, 30);
-key(28.2, 16, 10, 485, APP_TARGET, 29);
-key(30.2, 24, 10, 455, APP_TARGET, 28);
-key(31.0, 28, 9, 445, APP_TARGET, 28);
+key(28.2, 15, 9, 465, APP_TARGET, 29);
+key(30.2, 21, 9, 430, APP_TARGET, 28);
+key(31.0, 24, 9, 420, APP_TARGET, 28);
 // final
 key(31.12, 146, 16, 430, C0.clone().add(screenOffset(146, 58)), 22);
 key(33.6, 152, 17, 424, C0.clone().add(screenOffset(152, 58)), 22);
@@ -783,24 +783,23 @@ function drawOverlay(ctx, t) {
       fMono(ctx, 'CHALKIN SENSE · v0.1.0', 136, 558,
         { color: ACCENT, size: 18, spacing: 5, alpha: a });
 
-      if (phoneA) {
-        const p1 = phoneA.localToWorld(new THREE.Vector3(0, 20, 5));
-        labelAt(ctx, p1, 'HISTORIAL LOCAL', 26.5, t, { dx: -200, dy: -74 });
-      }
 
       const ca = smooth((t - 28.2) / 0.4) * (1 - smooth((t - 30.7) / 0.4));
       if (ca > 0) {
         const text = 'APK v0.1.0 · ANDROID 10+';
+        const pad = 24;
         ctx.save(); ctx.globalAlpha = ca;
         ctx.font = '400 17px "JetBrains Mono"';
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
         const tw = ctx.measureText(text).width;
-        const x = W - 92 - tw - 42, y = H - 158;
+        const boxW = tw + pad * 2;
+        const x = W - 92 - boxW, y = H - 158;
         ctx.fillStyle = 'rgba(255,106,26,0.14)';
         ctx.strokeStyle = 'rgba(255,106,26,0.85)';
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(x, y, tw + 42, 46, 23); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(x, y, boxW, 46, 23); ctx.fill(); ctx.stroke();
         ctx.restore();
-        fMono(ctx, text, x + 21, y + 30, { color: WHITE, size: 17, spacing: 2, alpha: ca });
+        fMono(ctx, text, x + pad, y + 30, { color: WHITE, size: 17, spacing: 2, alpha: ca });
       }
     }
   }

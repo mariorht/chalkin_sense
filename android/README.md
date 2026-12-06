@@ -23,9 +23,6 @@ independiente, offline y sin cuenta.
 **Release v0.1.0 publicada:**
 [ChalkinSense-0.1.0.apk](https://github.com/mariorht/chalkin_sense/releases/download/app-v0.1.0/ChalkinSense-0.1.0.apk)
 
-Validación actual: emulador Android 15, arranque en Android 10 y móvil real
-Android 17. Pendiente: conexión BLE con el sensor físico.
-
 Primera versión publicada:
 
 - Onboarding de 3 pasos (ES/EN).
@@ -40,12 +37,6 @@ Primera versión publicada:
 - Modo demo oculto (activación: 7 toques en la versión; visible por defecto en debug).
 - Pantalla de ajustes, auto-conexión, peso patrón, pantalla encendida y borrado de historial.
 - Español e inglés, tema claro con los tokens visuales de Chalkin.
-
-Pendiente / siguiente fase:
-
-- Prueba con el sensor físico y ajuste fino de MTU/reconexión.
-- Exportación CSV/JSON (fuera del alcance de la v1).
-- Servicio en primer plano (la v1 mantiene la pantalla encendida).
 
 ## Instalar en un móvil
 

@@ -40,9 +40,6 @@ Primera versión de la app Android nativa de Chalkin Sense:
 [Notas del release](https://github.com/mariorht/chalkin_sense/releases/tag/app-v0.1.0) ·
 [Documentación de la app](android/README.md)
 
-> Validación actual: emulador Android 15, arranque en Android 10 y móvil real
-> Android 17. Pendiente: conexión BLE con el sensor físico.
-
 ---
 
 ## Vídeo
@@ -172,18 +169,6 @@ Detalle completo en [docs/guia-desarrollo.md](docs/guia-desarrollo.md).
 - PCB de **2 capas** diseñada en [KiCad](https://www.kicad.org/).
 - BOM y enlaces de compra en [docs/especificacion.md](docs/especificacion.md).
 - Carcasa impresa en 3D (PETG/PLA).
-
-## Roadmap
-
-- [x] Especificación técnica y BOM
-- [x] Boceto de arquitectura de firmware (PlatformIO)
-- [x] Esquemático y layout de PCB en KiCad (pedida)
-- [x] Firmware de juguete: pipeline completo en modo simulación + NimBLE (streaming batched, comandos, NVS, métricas)
-- [x] Perfil BLE final v1.0.0 (streaming de fuerza + tara + calibración)
-- [x] Carcasa 3D (caja mini v3)
-- [x] Cliente BLE de laboratorio en Chalkin y SDK JS con tests
-- [x] App Android nativa v0.1.0 ([`android/`](android/README.md))
-- [ ] Validación de la app Android con el sensor físico
 
 ## Licencias
 

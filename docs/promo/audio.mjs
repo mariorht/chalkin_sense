@@ -97,18 +97,6 @@ const pad = (t0, t1, freqs, amp = 0.16) => {
 };
 
 
-const pluck = (t0, freq, amp = 0.1, pan = 0) => {
-  const s = Math.floor(t0 * SR), len = Math.floor(0.7 * SR);
-  for (let k = 0; k < len; k++) {
-    const t = k / SR;
-    const env = Math.exp(-t * 8.5);
-    const v = Math.sin(2 * Math.PI * freq * t)
-      + 0.45 * Math.sin(4 * Math.PI * freq * t) * Math.exp(-t * 3)
-      + 0.18 * Math.sin(6 * Math.PI * freq * t);
-    add(s + k, amp * v * env, pan);
-  }
-};
-
 // ---- arrangement ----
 boom(0.05, 0.9);
 riser(0.0, 1.2, 0.18);
@@ -142,27 +130,16 @@ riser(17.4, 18.4, 0.3);
 boom(14.4, 0.8);
 snare(15.02, 0.34);
 boom(19.9, 0.85);
-// specs
-for (let t = 20.2; t < 25.2; t += beat) kick(t, 0.6);
-for (let t = 20.2; t < 25.2; t += beat / 2) hat(t, 0.1, 0.2);
-for (let t = 20.2 + beat; t < 25.2; t += beat * 2) snare(t, 0.3);
-bass(20.2, 55, 1.8, 0.26); bass(22.0, 65.41, 1.8, 0.24); bass(23.8, 73.42, 1.6, 0.22);
-riser(24.4, 25.3, 0.35);
-boom(25.3, 0.95);
-// app Android: pulso más brillante y arpegio
-for (let t = 25.4; t < 31.0; t += beat) kick(t, 0.6);
-for (let t = 25.4; t < 31.0; t += beat / 2) hat(t, 0.1, 0.25);
-for (let t = 25.4 + beat; t < 31.0; t += beat * 2) snare(t, 0.28);
-bass(25.4, 55, 1.8, 0.24); bass(27.2, 65.41, 1.8, 0.22); bass(29.0, 49, 1.8, 0.22);
-const arp = [220, 277.18, 329.63, 440, 329.63, 277.18];
-let ai = 0;
-for (let t = 25.5; t < 30.9; t += 0.32) {
-  pluck(t, arp[ai % arp.length], 0.1, (ai % 2) ? 0.3 : -0.3);
-  ai++;
+// specs + app: mismo groove continuo, sin cambio de carácter
+for (let t = 20.2; t < 31.0; t += beat) kick(t, 0.6);
+for (let t = 20.2; t < 31.0; t += beat / 2) hat(t, 0.1, 0.2);
+for (let t = 20.2 + beat; t < 31.0; t += beat * 2) snare(t, 0.3);
+const bassLine = [55, 65.41, 73.42, 55, 65.41, 73.42, 49, 55];
+for (let t = 20.2, i = 0; t < 31.0; t += 1.8, i++) {
+  bass(t, bassLine[i % bassLine.length], 1.8, 0.24);
 }
-pad(25.4, 31.0, [110, 164.81, 220, 277.18], 0.15);
-riser(30.4, 31.1, 0.4);
-boom(31.2, 0.9);
+riser(30.4, 31.1, 0.35);
+boom(31.2, 0.85);
 // final
 pad(31.2, 35.6, [110, 164.81, 220, 261.63], 0.2);
 for (let t = 31.3; t < 35.1; t += beat * 2) hat(t, 0.05, 0.3, true);
