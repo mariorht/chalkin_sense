@@ -20,6 +20,9 @@ independiente, offline y sin cuenta.
 
 ## Estado
 
+**Release v0.1.0 (beta) publicada:**
+[ChalkinSense-0.1.0.apk](https://github.com/mariorht/chalkin_sense/releases/download/app-v0.1.0/ChalkinSense-0.1.0.apk)
+
 Primera entrega funcional:
 
 - Onboarding de 3 pasos (ES/EN).
@@ -40,7 +43,52 @@ Pendiente / siguiente fase:
 - Prueba con el sensor físico y ajuste fino de MTU/reconexión.
 - Exportación CSV/JSON (fuera del alcance de la v1).
 - Servicio en primer plano (la v1 mantiene la pantalla encendida).
-- Firma de release y publicación del APK en GitHub Releases.
+
+## Instalar en un móvil
+
+Descarga la APK del [release v0.1.0](https://github.com/mariorht/chalkin_sense/releases/tag/app-v0.1.0)
+o instálala por ADB:
+
+```bash
+adb install -r ChalkinSense-0.1.0.apk
+```
+
+Si tenías instalada la build **debug**, desinstálala antes: la APK de release
+está firmada con otra clave y Android no permite actualizarla encima.
+
+También puedes conectar el móvil por Wi-Fi con Depuración inalámbrica:
+
+```bash
+adb pair IP:PUERTO_EMPAREJAMIENTO CODIGO
+adb connect IP:PUERTO_CONEXION
+adb install -r ruta/a/ChalkinSense-0.1.0.apk
+```
+
+Para desarrollo, la build debug se instala igual desde
+`android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Firma de release
+
+La firma se configura en `android/keystore.properties` (ignorado por git) o con
+las variables `CHALKIN_KEYSTORE_FILE`, `CHALKIN_KEYSTORE_PASSWORD`,
+`CHALKIN_KEY_ALIAS` y `CHALKIN_KEY_PASSWORD`.
+
+```bash
+cp android/keystore.properties.example android/keystore.properties
+# edita el archivo con la ruta y las contraseñas del keystore
+cd android
+./gradlew :app:assembleRelease
+```
+
+El APK firmado queda en `android/app/build/outputs/apk/release/app-release.apk`.
+Puedes comprobarlo con:
+
+```bash
+apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+```
+
+Conserva el keystore y sus contraseñas: sin ellos no se pueden publicar
+actualizaciones con la misma identidad.
 
 ## Lanzar el emulador
 

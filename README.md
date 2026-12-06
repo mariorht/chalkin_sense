@@ -11,6 +11,27 @@ Todo el proyecto (PCB, firmware, mecánica y documentación) es libre para usar,
 
 ---
 
+## Novedades
+
+### App Android v0.1.0 (beta) · 6 dic 2026
+
+Primera versión de la app Android nativa de Chalkin Sense:
+
+- Conexión BLE directa con el sensor y protocolo v1.0.0.
+- Fuerza en vivo, gráfica de 6 s, pico, RFD, TUT y duración de cada pull.
+- Calibración guiada, panel avanzado e historial local con etiquetas y notas.
+- Sesión automática, onboarding, ajustes y español/inglés.
+- Modo demo para probar sin sensor.
+
+[Descargar APK](https://github.com/mariorht/chalkin_sense/releases/download/app-v0.1.0/ChalkinSense-0.1.0.apk) ·
+[Notas del release](https://github.com/mariorht/chalkin_sense/releases/tag/app-v0.1.0) ·
+[Documentación de la app](android/README.md)
+
+> Beta: probada en emulador Android 15 y con arranque en Android 10. La conexión
+> BLE con el sensor físico queda pendiente de validación.
+
+---
+
 ## Vídeo
 
 [![Chalkin Sense — promo](imgs/promo/preview.gif)](https://github.com/mariorht/chalkin_sense/releases/download/hw-caja-mini-v3/chalkin_sense_promo.mp4)
@@ -103,7 +124,8 @@ App nativa para el laboratorio Chalkin Sense: conexión BLE directa, métricas e
 vivo, calibración, sesión automática e historial local, offline y con la estética
 de Chalkin.
 
-[Documentación, capturas y compilación](android/README.md)
+[Documentación, capturas y compilación](android/README.md) ·
+[APK v0.1.0](https://github.com/mariorht/chalkin_sense/releases/download/app-v0.1.0/ChalkinSense-0.1.0.apk)
 
 ```bash
 ./scripts/android-emulator.sh   # arranca el emulador con la app instalada
