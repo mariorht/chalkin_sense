@@ -1,13 +1,14 @@
 # Chalkin Sense — vídeo promocional
 
-Vídeo de 30 s (1920×1080, 30 fps) renderizado a partir de los STL reales de la caja
-mini v3 con Three.js + una capa de Canvas2D para la tipografía, y codificado con ffmpeg.
+Vídeo de 36 s (1920×1080, 30 fps) renderizado a partir de los STL reales de la caja
+mini v3 y de dos móviles 3D con capturas reales de la app Android, con Three.js +
+una capa de Canvas2D para la tipografía, y codificado con ffmpeg.
 La banda sonora se sintetiza en Node (`audio.mjs`), sin samples.
 
 Resultado: `out/chalkin_sense_promo.mp4` (H.264 + AAC). El vídeo publicado está como
 asset del release [`hw-caja-mini-v3`](https://github.com/mariorht/chalkin_sense/releases/tag/hw-caja-mini-v3).
 
-## Guion (30 s)
+## Guion (36 s)
 
 | s | escena | dónde se toca |
 |---|--------|---------------|
@@ -18,13 +19,15 @@ asset del release [`hw-caja-mini-v3`](https://github.com/mariorht/chalkin_sense/
 | 14.4–15.4 | reencaje de golpe | `explodeAmount` |
 | 15.4–18.4 | macro del interruptor ON/OFF | `sliderAmount` |
 | 18.4–25.3 | órbita lenta + tabla de datos | `rows` |
-| 25.4–30.0 | título final + URL del repo | bloque final |
+| 25.3–31.2 | app Android: móviles 3D con capturas reales y enlace BLE | `loadPhones` + bloque app |
+| 31.2–36.0 | título final + URL del repo | bloque final |
 
 ## Estructura
 
 - `main.js` — escena, materiales, claves de cámara (`K`), línea de tiempo, overlay, grabador.
 - `index.html` — lienzos `#gl` (WebGL) y `#out` (composición final).
 - `assets/*.stl` — piezas en coordenadas de montaje (las del vídeo, no las de impresión).
+- `assets/app/*.png` — capturas reales de la app Android para las pantallas de los móviles 3D.
 - `capture.mjs` — captura determinista de fotogramas por CDP (`window.__renderAt(t)`).
 - `shot.mjs` — una sola imagen fija, para revisar composición (`T=12.5 node shot.mjs`).
 - `audio.mjs` — sintetizador de la banda sonora → `out/promo.wav`.
@@ -34,7 +37,7 @@ asset del release [`hw-caja-mini-v3`](https://github.com/mariorht/chalkin_sense/
 ## Renderizar
 
 ```sh
-./render.sh                 # 30 s -> out/chalkin_sense_promo.mp4
+./render.sh                 # 36 s -> out/chalkin_sense_promo.mp4
 FPS=60 ./render.sh          # más suave (más lento: ~4 min de captura)
 ```
 
@@ -55,7 +58,7 @@ T=12.5 node shot.mjs                                # -> ./shot_12.5.png
 
 ## Cambiar cosas
 
-- **Duración**: `DURATION` en `main.js` (y `DUR` al capturar). Todo lo demás está en segundos absolutos.
+- **Duración**: `DURATION` en `main.js`, `DUR` en `render.sh` y `DUR` en `audio.mjs`. Todo lo demás está en segundos absolutos.
 - **Cámara**: lista `K` — `key(t, azimut, elevación, distancia, objetivos, fov)`. Los saltos
   bruscos son dos claves separadas por centésimas (whip pan), no un corte real.
 - **Despiece**: `EXPLODE` (desplazamiento por pieza en Z del modelo) y la curva `explodeAmount`.

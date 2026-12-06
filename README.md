@@ -34,6 +34,7 @@ Primera versión de la app Android nativa de Chalkin Sense:
 - Calibración guiada, panel avanzado e historial local con etiquetas y notas.
 - Sesión automática, onboarding, ajustes y español/inglés.
 - Modo demo para probar sin sensor.
+- Vídeo promocional actualizado (36 s) con una escena de la app Android y móviles 3D.
 
 [Descargar APK](https://github.com/mariorht/chalkin_sense/releases/download/app-v0.1.0/ChalkinSense-0.1.0.apk) ·
 [Notas del release](https://github.com/mariorht/chalkin_sense/releases/tag/app-v0.1.0) ·
@@ -48,8 +49,8 @@ Primera versión de la app Android nativa de Chalkin Sense:
 
 [![Chalkin Sense — promo](imgs/promo/preview.gif)](https://github.com/mariorht/chalkin_sense/releases/download/hw-caja-mini-v3/chalkin_sense_promo.mp4)
 
-Promo de 30 s (1080p, 30 fps) renderizada con los STL reales del montaje:
-**[ver el vídeo completo (MP4, 11 MB)](https://github.com/mariorht/chalkin_sense/releases/download/hw-caja-mini-v3/chalkin_sense_promo.mp4)** ·
+Promo de 36 s (1080p, 30 fps) renderizada con los STL reales del montaje y una escena de la app Android con móviles 3D:
+**[ver el vídeo completo (MP4, 14 MB)](https://github.com/mariorht/chalkin_sense/releases/download/hw-caja-mini-v3/chalkin_sense_promo.mp4)** ·
 [así se genera](docs/promo/) (Three.js + ffmpeg, con las piezas y la banda sonora).
 
 ## La caja

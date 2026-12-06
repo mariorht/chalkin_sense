@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -7,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const W = 1920, H = 1080;
-const DURATION = 30;
+const DURATION = 36;
 const params = new URLSearchParams(location.search);
 const BARE = params.get('bare') === '1'; // sin HUD: para stills de documentación
 const statusEl = document.getElementById('status');
@@ -85,6 +86,229 @@ const MAT = {
   battery: new THREE.MeshStandardMaterial({ color: 0x1b4276, roughness: 0.58, metalness: 0.1 }),
 };
 
+
+// ---------- app Android: móviles 3D con capturas reales ----------
+const PHONE = { width: 76, height: 160, depth: 8, screenW: 67.5, screenH: 150 };
+const phoneRoot = new THREE.Group();
+phoneRoot.visible = false;
+scene.add(phoneRoot);
+
+const bleGroup = new THREE.Group();
+bleGroup.visible = false;
+scene.add(bleGroup);
+
+let phoneA = null, phoneB = null, bleCurve = null;
+const blePulses = [];
+const PHONE_A_BASE = new THREE.Vector3(95, 50, 10);
+const PHONE_B_BASE = new THREE.Vector3(16, 82, -52);
+const PHONE_SCREEN_TARGET = new THREE.Vector3(95, 50, 18);
+const APP_TARGET = new THREE.Vector3(52, 50, 4);
+
+function roundedShape(w, h, r) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -h / 2);
+  s.lineTo(w / 2 - r, -h / 2);
+  s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+  s.lineTo(w / 2, h / 2 - r);
+  s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+  s.lineTo(-w / 2 + r, h / 2);
+  s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+  s.lineTo(-w / 2, -h / 2 + r);
+  s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  return s;
+}
+
+function roundedSlab(w, h, r, depth, bevel = 1.0) {
+  const geo = new THREE.ExtrudeGeometry(roundedShape(w, h, r), {
+    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+    bevelSegments: 4, steps: 1, curveSegments: 18,
+  });
+  geo.center();
+  return geo;
+}
+
+function makeSheenTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 512, 1024);
+  g.addColorStop(0.0, 'rgba(255,255,255,0)');
+  g.addColorStop(0.40, 'rgba(255,255,255,0)');
+  g.addColorStop(0.49, 'rgba(255,255,255,0.17)');
+  g.addColorStop(0.53, 'rgba(255,255,255,0.05)');
+  g.addColorStop(0.58, 'rgba(255,255,255,0)');
+  g.addColorStop(1.0, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 1024);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeGlowTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(256, 256, 0, 256, 256, 250);
+  g.addColorStop(0.0, 'rgba(255,120,40,0.55)');
+  g.addColorStop(0.35, 'rgba(255,106,26,0.22)');
+  g.addColorStop(0.72, 'rgba(255,80,10,0.06)');
+  g.addColorStop(1.0, 'rgba(255,80,10,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+async function loadScreenTexture(url) {
+  const texture = await new THREE.TextureLoader().loadAsync(url);
+  const img = texture.image;
+  const c = document.createElement('canvas');
+  c.width = img.width || 1080; c.height = img.height || 2400;
+  const x = c.getContext('2d');
+  const r = 44;
+  x.clearRect(0, 0, c.width, c.height);
+  x.save();
+  x.beginPath();
+  x.roundRect(0, 0, c.width, c.height, r);
+  x.clip();
+  x.drawImage(img, 0, 0, c.width, c.height);
+  // cámara frontal
+  x.fillStyle = '#000';
+  x.beginPath(); x.arc(c.width / 2, 42, 13, 0, Math.PI * 2); x.fill();
+  // brillo interior del cristal
+  x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 4;
+  x.beginPath(); x.roundRect(2, 2, c.width - 4, c.height - 4, r - 2); x.stroke();
+  x.restore();
+  const out = new THREE.CanvasTexture(c);
+  out.colorSpace = THREE.SRGBColorSpace;
+  out.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return out;
+}
+
+function createPhone(screenTexture) {
+  const g = new THREE.Group();
+
+  const frame = new THREE.Mesh(
+    roundedSlab(PHONE.width + 1.4, PHONE.height + 1.4, 12.1, 6.4, 1.0),
+    new THREE.MeshStandardMaterial({
+      color: 0xd9561f, emissive: 0xff5a10, emissiveIntensity: 0.25,
+      metalness: 0.65, roughness: 0.3,
+    }),
+  );
+  frame.position.z = -0.35;
+  g.add(frame);
+
+  const body = new THREE.Mesh(
+    roundedSlab(PHONE.width, PHONE.height, 12, 6.2, 1.0),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x0b0f14, metalness: 0.78, roughness: 0.24,
+      clearcoat: 1.0, clearcoatRoughness: 0.16,
+    }),
+  );
+  g.add(body);
+
+  const bezel = new THREE.Mesh(
+    new THREE.ShapeGeometry(roundedShape(PHONE.screenW + 4.6, PHONE.screenH + 4.6, 8), 16),
+    new THREE.MeshStandardMaterial({ color: 0x030507, metalness: 0.2, roughness: 0.42 }),
+  );
+  bezel.position.z = 4.34;
+  g.add(bezel);
+
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(PHONE.screenW, PHONE.screenH),
+    new THREE.MeshBasicMaterial({ map: screenTexture, transparent: true, toneMapped: false }),
+  );
+  screen.position.z = 4.36;
+  g.add(screen);
+
+  const sheen = new THREE.Mesh(
+    new THREE.PlaneGeometry(PHONE.screenW, PHONE.screenH),
+    new THREE.MeshBasicMaterial({
+      map: makeSheenTexture(), transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    }),
+  );
+  sheen.position.z = 4.38;
+  g.add(sheen);
+
+  const buttonMat = new THREE.MeshStandardMaterial({ color: 0x2a3038, metalness: 0.85, roughness: 0.28 });
+  const power = new THREE.Mesh(new THREE.BoxGeometry(0.9, 18, 2.2), buttonMat);
+  power.position.set(PHONE.width / 2 + 0.35, 24, 0);
+  g.add(power);
+  const volume = new THREE.Mesh(new THREE.BoxGeometry(0.9, 26, 2.2), buttonMat);
+  volume.position.set(-PHONE.width / 2 - 0.35, 36, 0);
+  g.add(volume);
+
+  const bump = new THREE.Mesh(
+    new RoundedBoxGeometry(25, 27, 2.8, 4, 3.2),
+    new THREE.MeshStandardMaterial({ color: 0x11161d, metalness: 0.5, roughness: 0.3 }),
+  );
+  bump.position.set(-PHONE.width / 2 + 19, PHONE.height / 2 - 23, -5.3);
+  g.add(bump);
+  const lens = new THREE.Mesh(
+    new THREE.CircleGeometry(4.2, 32),
+    new THREE.MeshStandardMaterial({ color: 0x05070a, metalness: 0.95, roughness: 0.08 }),
+  );
+  lens.position.set(-PHONE.width / 2 + 19, PHONE.height / 2 - 18, -6.8);
+  lens.rotation.y = Math.PI;
+  g.add(lens);
+
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeGlowTexture(), transparent: true, opacity: 0.8,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  }));
+  glow.scale.set(280, 280, 1);
+  glow.position.set(0, 0, -34);
+  g.add(glow);
+
+  return g;
+}
+
+async function loadPhones() {
+  statusEl.textContent = 'app…';
+  const [measure, history] = await Promise.all([
+    loadScreenTexture('/assets/app/measure.png'),
+    loadScreenTexture('/assets/app/history.png'),
+  ]);
+
+  phoneA = createPhone(history);
+  phoneA.position.copy(PHONE_A_BASE);
+  phoneA.rotation.set(-0.04, 0.30, -0.03);
+
+  phoneB = createPhone(measure);
+  phoneB.position.copy(PHONE_B_BASE);
+  phoneB.rotation.set(-0.06, 0.12, 0.04);
+  phoneB.scale.setScalar(0.72);
+
+  phoneRoot.add(phoneA, phoneB);
+  phoneRoot.updateMatrixWorld(true);
+
+  const start = new THREE.Vector3(0, 44, 2);
+  const end = phoneA.localToWorld(new THREE.Vector3(-PHONE.width / 2 + 3, 18, 0));
+  bleCurve = new THREE.CatmullRomCurve3([
+    start,
+    new THREE.Vector3(28, 86, 30),
+    end,
+  ]);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(bleCurve, 72, 1.05, 8, false),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0xff6a1a).multiplyScalar(2.2),
+      transparent: true, opacity: 0.52, toneMapped: false,
+      depthWrite: false,
+    }),
+  );
+  bleGroup.add(tube);
+
+  for (let i = 0; i < 4; i++) {
+    const pulse = new THREE.Mesh(
+      new THREE.SphereGeometry(1.8, 16, 16),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0xff8a3a).multiplyScalar(3.0),
+        transparent: true, opacity: 0.9, toneMapped: false,
+      }),
+    );
+    blePulses.push(pulse);
+    bleGroup.add(pulse);
+  }
+}
+
 const ASSETS = [
   ['base', 'base.stl', 'base'],
   ['lid', 'lid.stl', 'lid'],
@@ -151,6 +375,8 @@ async function loadAssets() {
 
     P.leds[spec.key] = { mesh, mat, light, color: new THREE.Color(spec.emissive), power: spec.power };
   }
+
+  await loadPhones();
 }
 
 // ---------- helpers ----------
@@ -221,6 +447,31 @@ function updateParts(t) {
     led.mat.emissive.copy(led.color);
     led.light.intensity = v * 115 * led.power;
   }
+
+  // escena de la app Android
+  const appVisible = t >= 25.3 && t <= 31.1;
+  phoneRoot.visible = appVisible;
+  bleGroup.visible = appVisible;
+  if (appVisible && phoneA) {
+    const u = t - 25.3;
+    phoneA.position.y = PHONE_A_BASE.y + Math.sin(u * 1.35) * 1.6;
+    phoneA.rotation.y = 0.30 + Math.sin(u * 0.72) * 0.025;
+    phoneA.rotation.z = -0.03 + Math.sin(u * 1.05) * 0.007;
+
+    phoneB.position.y = PHONE_B_BASE.y + Math.sin(u * 1.05 + 1.2) * 2.2;
+    phoneB.rotation.y = 0.12 + Math.sin(u * 0.58 + 0.3) * 0.02;
+
+    phoneRoot.updateMatrixWorld(true);
+
+    for (let i = 0; i < blePulses.length; i++) {
+      const ph = (u * 0.17 + i / blePulses.length) % 1;
+      const pulse = blePulses[i];
+      pulse.position.copy(bleCurve.getPointAt(ph));
+      const k = Math.sin(ph * Math.PI);
+      pulse.scale.setScalar(0.45 + 1.5 * k);
+      pulse.material.opacity = 0.08 + 0.9 * k;
+    }
+  }
 }
 
 // estado de cada LED en el tiempo (0..1)
@@ -281,8 +532,17 @@ key(18.4, 100, 16, 380, C0, 22);
 key(19.9, 100, 16, 360, C0, 22);
 key(21.4, 112, 13, 470, C0.clone().add(screenOffset(112, 62)).setY(8), 22);
 key(25.2, 122, 13, 455, C0.clone().add(screenOffset(122, 62)), 22);
-key(28.6, 146, 16, 430, C0.clone().add(screenOffset(146, 58)), 22);
-key(30.0, 152, 17, 424, C0.clone().add(screenOffset(152, 58)), 22);
+// app Android
+key(25.3, 0, 4, 360, PHONE_SCREEN_TARGET, 30);
+key(26.15, 3, 5, 348, PHONE_SCREEN_TARGET, 30);
+key(26.85, 8, 8, 540, APP_TARGET, 30);
+key(28.2, 16, 10, 485, APP_TARGET, 29);
+key(30.2, 24, 10, 455, APP_TARGET, 28);
+key(31.0, 28, 9, 445, APP_TARGET, 28);
+// final
+key(31.12, 146, 16, 430, C0.clone().add(screenOffset(146, 58)), 22);
+key(33.6, 152, 17, 424, C0.clone().add(screenOffset(152, 58)), 22);
+key(36.0, 156, 18, 420, C0.clone().add(screenOffset(156, 58)), 22);
 
 function cameraAt(t) {
   if (t <= K[0].t) { const k = K[0]; setCam(k.az, k.el, k.dist, k.target, k.fov); return; }
@@ -371,18 +631,18 @@ function drawOverlay(ctx, t) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.restore();
 
-  const hudAlpha = BARE ? 0 : smooth((t - 1.5) / 0.5) * (1 - smooth((t - 29.3) / 0.7));
+  const hudAlpha = BARE ? 0 : smooth((t - 1.5) / 0.5) * (1 - smooth((t - (DURATION - 0.7)) / 0.7));
   if (hudAlpha > 0) {
     ctx.save(); ctx.globalAlpha = hudAlpha;
     frameCorners(ctx, 1);
     fMono(ctx, 'CHALKIN SENSE', 92, 82, { color: WHITE, size: 19, spacing: 4 });
-    fMono(ctx, 'HW v3 · 2026', W - 92, 82, { align: 'right', size: 19, spacing: 3 });
+    fMono(ctx, (t > 25.3 && t < 31.2) ? 'APP ANDROID v0.1.0' : 'HW v3 · 2026', W - 92, 82, { align: 'right', size: 19, spacing: 3 });
     line(ctx, 92, 100, 92 + 210, 100, 'rgba(255,106,26,0.9)', 2);
     ctx.restore();
   }
 
   // progress bar
-  const pa = BARE ? 0 : 1 - smooth((t - 29.2) / 0.7);
+  const pa = BARE ? 0 : 1 - smooth((t - (DURATION - 0.8)) / 0.7);
   if (pa > 0) {
     ctx.save(); ctx.globalAlpha = 0.9 * pa;
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(92, H - 74, W - 184, 2);
@@ -391,7 +651,7 @@ function drawOverlay(ctx, t) {
   }
 
   // phase label bottom-left
-  const phaseName = t < 1.5 ? '' : t < 6.2 ? '01 / HARDWARE' : t < 11.0 ? '02 / DESPIECE' : t < 14.6 ? '03 / SENSOR' : t < 15.5 ? '04 / MONTAJE' : t < 21.6 ? '05 / CONTROL' : t < 25.4 ? '06 / DATOS' : '07 / OPEN SOURCE';
+  const phaseName = t < 1.5 ? '' : t < 6.2 ? '01 / HARDWARE' : t < 11.0 ? '02 / DESPIECE' : t < 14.6 ? '03 / SENSOR' : t < 15.5 ? '04 / MONTAJE' : t < 21.6 ? '05 / CONTROL' : t < 25.3 ? '06 / DATOS' : t < 31.2 ? '07 / APP ANDROID' : '08 / OPEN SOURCE';
   if (phaseName) fMono(ctx, phaseName, 92, H - 92, { color: WHITE, size: 18, spacing: 3, alpha: pa });
 
   // ---------- intro ----------
@@ -505,9 +765,49 @@ function drawOverlay(ctx, t) {
     });
   }
 
+
+  // ---------- app Android ----------
+  if (t > 25.25 && t < 31.2) {
+    const a = smooth((t - 25.25) / 0.35) * (1 - smooth((t - 30.75) / 0.4));
+    scrim(ctx, a * 0.9, 1040);
+    if (a > 0) {
+      const s = lerp(1.14, 1, smooth((t - 25.3) / 0.45));
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(132, 300); ctx.scale(s, s);
+      fText(ctx, 'APP', 0, 0, { size: 150, color: WHITE, spacing: 2 });
+      fText(ctx, 'ANDROID', 0, 124, { size: 112, color: ACCENT, spacing: 8 });
+      ctx.restore();
+      fMono(ctx, 'BLE DIRECTO · MÉTRICAS EN VIVO', 136, 486,
+        { color: WHITE, size: 21, spacing: 3, alpha: a });
+      fMono(ctx, 'HISTORIAL LOCAL · CALIBRACIÓN', 136, 520,
+        { color: WHITE, size: 21, spacing: 3, alpha: a });
+      fMono(ctx, 'CHALKIN SENSE · v0.1.0', 136, 558,
+        { color: ACCENT, size: 18, spacing: 5, alpha: a });
+
+      if (phoneA) {
+        const p1 = phoneA.localToWorld(new THREE.Vector3(0, 20, 5));
+        labelAt(ctx, p1, 'HISTORIAL LOCAL', 26.5, t, { dx: -200, dy: -74 });
+      }
+
+      const ca = smooth((t - 28.2) / 0.4) * (1 - smooth((t - 30.7) / 0.4));
+      if (ca > 0) {
+        const text = 'APK v0.1.0 · ANDROID 10+';
+        ctx.save(); ctx.globalAlpha = ca;
+        ctx.font = '400 17px "JetBrains Mono"';
+        const tw = ctx.measureText(text).width;
+        const x = W - 92 - tw - 42, y = H - 158;
+        ctx.fillStyle = 'rgba(255,106,26,0.14)';
+        ctx.strokeStyle = 'rgba(255,106,26,0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(x, y, tw + 42, 46, 23); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        fMono(ctx, text, x + 21, y + 30, { color: WHITE, size: 17, spacing: 2, alpha: ca });
+      }
+    }
+  }
+
   // ---------- final ----------
-  if (t > 25.4) {
-    const a = smooth((t - 25.6) / 0.5) * (1 - smooth((t - 29.2) / 0.6));
+  if (t > 31.2) {
+    const a = smooth((t - 31.4) / 0.5) * (1 - smooth((t - 35.2) / 0.6));
     if (a > 0) {
       scrim(ctx, a, 900);
       const s2 = lerp(1.14, 1, smooth((t - 25.6) / 0.5));
@@ -517,12 +817,13 @@ function drawOverlay(ctx, t) {
       ctx.restore();
       fMono(ctx, 'github.com/mariorht/chalkin_sense', 136, 540, { color: WHITE, size: 22, spacing: 4, alpha: a * 0.85 });
       fMono(ctx, 'DINAMÓMETRO BLE', 136, 580, { color: ACCENT, size: 18, spacing: 6, alpha: a * 0.85 });
+      fMono(ctx, 'APP ANDROID v0.1.0', 136, 620, { color: WHITE, size: 17, spacing: 4, alpha: a * 0.8 });
     }
   }
 
   // fades
   if (t < 0.25) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 0.25})`; ctx.fillRect(0, 0, W, H); }
-  if (t > 29.4) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - 29.4) / 0.6)})`; ctx.fillRect(0, 0, W, H); }
+  if (t > DURATION - 0.6) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - (DURATION - 0.6)) / 0.6)})`; ctx.fillRect(0, 0, W, H); }
 
   // scanlines
   if (BARE) return;

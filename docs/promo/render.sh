@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 PORT=${PORT:-8123}
 CDP_PORT=${CDP_PORT:-9222}
 FPS=${FPS:-30}
-DUR=${DUR:-30}
+DUR=${DUR:-36}
 CHROME=${CHROME:-google-chrome}
 PROFILE=${CHROME_PROFILE:-/tmp/opencode/chrome-promo}
 OUT=out/chalkin_sense_promo.mp4
