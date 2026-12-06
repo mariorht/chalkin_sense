@@ -80,7 +80,9 @@ chalkin_sense/
 │   ├── src/              # Código fuente del firmware
 │   └── include/          # Cabeceras
 ├── scripts/              # Scripts de instalación del entorno
-├── app/                  # Aplicación BLE (Web / móvil — en desarrollo)
+├── app/                  # Cliente BLE de prueba (Web Bluetooth)
+├── sdk/js/               # SDK JS del protocolo y las métricas
+├── android/              # App Android nativa (Kotlin + Compose)
 ├── LICENSE               # GPL-3.0 (firmware y software)
 └── LICENSE-HARDWARE      # CERN-OHL-S-2.0 (PCB, mecánica y diseño de hardware)
 ```
@@ -94,6 +96,16 @@ chalkin_sense/
 | [Especificación técnica](docs/especificacion.md) | Arquitectura completa, pautas de PCB y BOM |
 | [Calibración](docs/calibracion.md) | Proceso de tara y factor de escala |
 | [Protocolo BLE](docs/protocolo-ble.md) | Servicios, características y formato de datos |
+
+## App Android
+
+App nativa para el laboratorio Chalkin Sense: conexión BLE directa, métricas en
+vivo, calibración, sesión automática e historial local, offline y con la estética
+de Chalkin.
+
+[Documentación, capturas y compilación](android/README.md)
+
+[![Pantalla Medir](android/docs/screenshots/measure.png)](android/README.md)
 
 ## Firmware
 
@@ -130,7 +142,8 @@ Detalle completo en [docs/guia-desarrollo.md](docs/guia-desarrollo.md).
 - [ ] Driver del ADS1220 (SPI, modo continuo, interrupción DRDY) — código listo, pendiente de prueba con hardware
 - [ ] Perfil BLE final (streaming de fuerza + tara + calibración)
 - [ ] Carcasa 3D
-- [ ] App BLE (Web Bluetooth / móvil — por decidir)
+- [x] Cliente BLE de laboratorio en Chalkin y SDK JS con tests
+- [ ] App Android nativa ([`android/`](android/README.md) — en desarrollo)
 
 ## Licencias
 
